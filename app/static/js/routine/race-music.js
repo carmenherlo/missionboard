@@ -32,8 +32,9 @@ const TUNES = {
   calm: {
     step: 0.5,
     lead: [60, 64, 67, 72, 67, 64, 57, 60, 64, 69, 64, 60, 53, 57, 60, 65, 60, 57, 55, 59, 62, 67, 62, 59],
-    bass: [48, null, null, null, null, null, 45, null, null, null, null, null, 41, null, null, null, null, null, 43],
-    leadWave: "sine", leadVolume: 0.16, bassVolume: 0.2,
+    // An octave above the game tunes' bass and louder: a tablet's speaker barely plays it lower.
+    bass: [60, null, null, null, null, null, 57, null, null, null, null, null, 53, null, null, null, null, null, 55],
+    leadWave: "triangle", leadVolume: 0.4, bassVolume: 0.4,
   },
 };
 
