@@ -1,0 +1,65 @@
+/* La salida de la carrera (carrera-salida.html, race-lobby.js): «¡Super carrera!» over any
+   screen while the children join; in space, like the race. Still here; what moves is in
+   race-effects.css. On a parent's device, the bar of routine-remote.css instead. */
+.race-lobby {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  overflow: auto;
+  background: radial-gradient(circle at 50% 40%, var(--race-space-top), var(--race-space-bottom));
+  color: var(--race-text);
+  text-align: center;
+}
+
+.race-lobby[hidden] { display: none; }
+
+.race-lobby__close { position: absolute; z-index: 1; top: var(--space-3); right: var(--space-3); } /* over the title coming in */
+
+.race-lobby__title {
+  margin: 0;
+  color: var(--race-tank-fuel);
+  font-size: calc(var(--race-big-size) * 1.6);
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.race-lobby__name { margin: 0; font-size: var(--text-xl); font-weight: 800; }
+
+.race-lobby__who { display: grid; margin: var(--space-3) 0 0; font-size: var(--race-big-size); font-weight: 900; }
+.race-lobby__who small { color: var(--race-even); font-size: var(--text-lg); font-weight: 700; }
+
+.race-lobby__kids { margin: var(--space-3) 0; }
+
+/* Each face: a dashed ring waiting; joined, in their colour and lit up. */
+.race-lobby__kid {
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.race-lobby__kid .avatar { outline: var(--race-lobby-ring) dashed var(--race-even); outline-offset: var(--race-lobby-ring); opacity: 0.75; }
+.race-lobby__kid--in .avatar { outline-style: solid; outline-color: var(--child-color); opacity: 1; }
+.race-lobby__kid--in b::after { content: " ✓"; }
+.race-lobby__kid:disabled { cursor: default; opacity: 0.35; }
+.race-lobby__kid small { color: var(--race-even); }
+
+.race-lobby__go[hidden] { display: none; }
+
+/* The parents' code, to call it off: over the rest. */
+.race-lobby__code:not(:empty) {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--scrim);
+  color: var(--text);
+}

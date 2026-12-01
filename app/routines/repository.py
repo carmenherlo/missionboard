@@ -119,11 +119,13 @@ class RunsRepository:
     """What happened to each routine each day: started, stopped (the alarm) and finished
     (for the day), and, started by hand, since when it is paused and the minutes a parent
     added to its parts (`extra`) and who cheered in a race (`cheers`). `by_hand`: one that
-    rings at a time, started by hand today for who was left (rutinas-flexibles.html). `closed_phase` is no
+    rings at a time, started by hand today for who was left (rutinas-flexibles.html). `lobby`: a race
+    waiting for its runners (carrera-salida.html; race_lobby.py). `closed_phase` is no
     longer set (16/11: hidden on one device only)."""
 
     FIELDS = (
-        "started_at", "stopped_at", "closed_phase", "finished_at", "kids", "paused_at", "extra", "cheers", "by_hand"
+        "started_at", "stopped_at", "closed_phase", "finished_at", "kids", "paused_at", "extra", "cheers", "by_hand",
+        "lobby",
     )  # fmt: skip
 
     def __init__(self, data_dir: Path):
@@ -135,6 +137,15 @@ class RunsRepository:
                 "SELECT * FROM routine_runs WHERE day = ? AND routine_id = ?", (day.isoformat(), routine_id)
             ).fetchone()
         return {name: row[name] if row else None for name in self.FIELDS}
+
+    def waiting(self, day: date) -> list[tuple[str, dict]]:
+        """The races of the day waiting for their runners (launched, not started yet): (routine id, run)."""
+        with db.connect(self._data_dir) as conn:
+            rows = conn.execute(
+                "SELECT * FROM routine_runs WHERE day = ? AND lobby IS NOT NULL AND started_at IS NULL",
+                (day.isoformat(),),
+            ).fetchall()
+        return [(row["routine_id"], {name: row[name] for name in self.FIELDS}) for row in rows]
 
     def clear(self, day: date, routine_id: str) -> None:
         """Forget today's run (a routine started by hand that ended: it can start again)."""

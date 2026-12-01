@@ -1,5 +1,5 @@
-// ⏰ on the home screen: start a routine by hand (rutinas-2), choosing who has
-// come home. A panel over the home screen, like a mission's.
+// From the parents' Hoy: start a routine with the clock by hand (rutinas-2), choosing who has
+// come home (a race does not ask: race-lobby.js). A panel over the screen, like a mission's.
 import { api, errorMessage } from "../api.js";
 import { avatar, loadAvatars } from "../components/avatar.js";
 import { h } from "../dom.js";

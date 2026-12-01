@@ -196,5 +196,5 @@ def test_started_by_hand_a_song_at_its_goal(client):
     routine = edit(client, "GET").json()
     bea = create_child(client)
     put_in(client, routine["mission_id"], bea)
-    client.post(f"/api/routines/{routine['id']}/start", json={"kids": [bea["id"]]})
+    client.post(f"/api/routines/{routine['id']}/start", json={"kids": [bea["id"]]}, headers=PARENT)
     assert [m["start"] for m in client.get("/api/routines/current").json()["music"]] == ["goal"]

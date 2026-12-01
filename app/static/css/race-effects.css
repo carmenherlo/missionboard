@@ -10,6 +10,37 @@
 @keyframes race-count-a { from { scale: 0.3; opacity: 0; } to { scale: 1; opacity: 1; } }
 @keyframes race-count-b { from { scale: 0.3; opacity: 0; } to { scale: 1; opacity: 1; } }
 
+/* «¡Super carrera!» (race-lobby.js) comes in with a jump and shines; the faces waiting bob,
+   a face that joins pops in. */
+.race-lobby:not([hidden]) .race-lobby__title { animation: race-lobby-in var(--race-lobby-in) cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@keyframes race-lobby-in {
+  from { scale: 3; rotate: -8deg; opacity: 0; }
+  to { scale: 1; rotate: -3deg; opacity: 1; }
+}
+.race-lobby__kid:not(.race-lobby__kid--in):not(:disabled) .avatar { animation: race-lobby-bob var(--race-lobby-bob) ease-in-out infinite; }
+@keyframes race-lobby-bob { 50% { translate: 0 calc(var(--race-lobby-ring) * -2); } }
+.race-lobby__kid--in .avatar { animation: race-count-a var(--race-count-pop) cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+
+/* "3, 2, 1": the rockets shake with their engines lit; "¡YA!": off they go, up. */
+.race__start--counting .race__racer:not(.race__racer--ghost) { position: relative; animation: race-rumble var(--race-rumble) linear infinite; }
+@keyframes race-rumble { 25% { translate: -2px 1px; } 75% { translate: 2px -1px; } }
+.race__start--counting .race__racer:not(.race__racer--ghost)::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: calc(var(--race-flame-size) * 0.5);
+  height: calc(var(--race-flame-size) * 0.5);
+  margin: calc(var(--race-flame-size) * 0.1) 0 0 calc(var(--race-flame-size) * -0.25);
+  border-radius: 50% 0 50% 50%; /* a drop, its tip turned down */
+  rotate: 135deg;
+  background: radial-gradient(circle at 40% 60%, var(--race-text), var(--race-tank-fuel) 45%, var(--race-behind));
+  animation: race-flame var(--race-flame) ease-in-out infinite alternate;
+}
+@keyframes race-flame { from { scale: 0.75; } to { scale: 1.15; } }
+.race__start--go .race__racer:not(.race__racer--ghost) { animation: race-blast var(--race-blast) cubic-bezier(0.5, 0, 0.9, 0.4) both; }
+@keyframes race-blast { to { translate: 0 -110vh; } }
+
 /* Winning: the big words beat gently. */
 .race__big[data-side="ahead"] { animation: race-beat var(--race-beat) ease-in-out infinite; }
 @keyframes race-beat { 50% { scale: 1.06; } }
@@ -26,9 +57,11 @@
 .race__result:not([hidden]) .race__result-title { animation: race-count-a var(--race-count-pop) cubic-bezier(0.2, 1.6, 0.4, 1) both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .race__count, .race__big, .race__space--passed, .race__result-title {
+  .race__count, .race__big, .race__space--passed, .race__result-title,
+  .race-lobby__title, .race-lobby__kid .avatar, .race__racer {
     animation: none !important;
   }
+  .race__racer::after { display: none; }
 }
 
 /* The road's silver Moon shines, as the party's (race-road.js). */

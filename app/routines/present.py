@@ -79,6 +79,7 @@ def present_by_hand(startable: Startable) -> dict:
         "id": routine.id,
         "name": routine.name,
         "minutes": routine.length,
+        "race": routine.racing,  # it waits for its runners instead of asking who (carrera-salida.html)
         "kids": [
             {
                 **public_child(c),

@@ -5,10 +5,11 @@ import { codeField } from "../components/code-input.js";
 import { h } from "../dom.js";
 import { t } from "../texts.js";
 
-export function askParentCode(r, { title, hint, submit, send }) {
+// `holder`: where it goes (by default, the routine's own place for it).
+export function askParentCode(r, { title, hint, submit, send, holder = r.showing?.view.finish }) {
   const { field, input } = codeField(t.routine.code);
   const error = h("p", { class: "form-error", role: "alert" });
-  const close = () => r.showing?.view.finish.replaceChildren();
+  const close = () => holder?.replaceChildren();
   const form = h("form", {
     class: "routine__code", novalidate: true,
     onsubmit: async (event) => {
@@ -26,6 +27,6 @@ export function askParentCode(r, { title, hint, submit, send }) {
     h("div", { class: "form-actions" },
       h("button", { type: "button", class: "btn", onclick: close }, t.common.cancel),
       h("button", { type: "submit", class: "btn btn--primary" }, submit)));
-  r.showing.view.finish.replaceChildren(form);
+  holder.replaceChildren(form);
   input.focus();
 }

@@ -237,6 +237,22 @@ export const t = {
     even: "codo con codo",
     slow: "ganó el marcianito",
   },
+  // La salida de la carrera (carrera-salida.html): the children join on the tablet.
+  lobby: {
+    title: "¡Super carrera!",
+    who: "¿Quién corre?",
+    hint: "Toca tu cara para apuntarte.",
+    ready: (name) => `¡${name} se apunta!`,
+    out: (name) => `${name} se baja.`,
+    go: "¡A correr!",
+    goNow: "¡Empezar ya!",
+    cancel: "Cancelar la carrera",
+    cancelHint: "Nadie corre hoy esta carrera (no cuenta como hecha).",
+    choosing: "eligiendo corredores",
+    joined: "Apuntados:",
+    nobody: "nadie todavía",
+    said: (name) => ["¡Super carrera!", `${name}.`, "¿Quién corre?"],
+  },
   race: {
     title: (name) => `¡Carrera de ${name.toLowerCase()}!`,
     versus: "contra",

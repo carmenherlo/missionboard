@@ -8,15 +8,14 @@ import { fullscreenButton } from "../components/fullscreen-button.js";
 import { display, homeScreen, setDisplay } from "../display.js";
 import { h, render } from "../dom.js";
 import { icon } from "../icons.js";
-import { openChooser, routinesByHand } from "../routine/chooser.js";
 import { rememberedCode } from "../remembered-device.js";
 import { t } from "../texts.js";
 import { clockScreen } from "./clock.js";
 
 export async function viewHome() {
   session.parentCode = rememberedCode(); // null but on a parent's phone (Este aparato)
-  const [children, byHand, { look, background_url: picture }, orders] = await Promise.all(
-    [api("GET", "api/children"), routinesByHand(), api("GET", "api/home"),
+  const [children, { look, background_url: picture }, orders] = await Promise.all(
+    [api("GET", "api/children"), api("GET", "api/home"),
       api("GET", "api/orders/summary").catch(() => ({})), loadAvatars()]);
   // A rocket ready to take off is news on its child's avatar too (taller.html).
   const weeks = await Promise.all(children.map((child) =>
@@ -38,13 +37,9 @@ export async function viewHome() {
     // The kids with the background of the moment and their lights, as chosen in Ajustes; the clock, plain.
     h("main", { class: `home${dark ? " home--dark" : ""}${showClock ? "" : ` ${homeLookClasses(look, !!picture)}`}` },
       !showClock && homeScene(look, picture),
-      // Top left: full screen, and ⏰ to start a routine by hand when there is one today.
+      // Top left: full screen (only parents start a routine by hand: their Hoy, 01/12).
       h("div", { class: "home-tools" },
         fullscreenButton(),
-        byHand.length > 0 && h("button", {
-          type: "button", class: "icon-button", "aria-label": t.routine.startByHand, title: t.routine.startByHand,
-          onclick: () => openChooser(byHand),
-        }, icon("alarm")),
         h("button", {
           type: "button", class: "icon-button icon-button--ghost icon-button--label",
           onclick: () => { setDisplay({ screen: showClock ? "kids" : "clock" }); viewHome(); },

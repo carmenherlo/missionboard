@@ -64,6 +64,8 @@ export function raceView(r) {
     const starting = time < 0;
     const go = time >= 0 && time < GO_SHOWN_S / 60 && race.counted === 0 && race.from === 0; // "¡YA!" a moment
     parts.start.hidden = !(starting || go) || race.ended;
+    parts.start.classList.toggle("race__start--counting", starting); // the rockets lit (race-effects.css)
+    parts.start.classList.toggle("race__start--go", go); // and off they go
     if (starting || go) {
       const count = Math.ceil(-time * 60);
       const shown = go ? t.race.go : count <= 3 ? String(count) : "";

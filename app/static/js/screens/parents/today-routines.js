@@ -4,12 +4,13 @@
 // come home, its own children chosen at first: routine/chooser.js), «Hecha por todos» after. Started
 // from a phone, it goes on the tablet too (the server says it). «En marcha» opens the one
 // going on, as its banner does (± Tiempo, pause, finish: just for today). A race already run
-// today: «Lanzar otra vez» (one started by mistake; the children's ⏰ only once a day). A tap on a routine's name opens its
+// today: «Lanzar otra vez» (one started by mistake). A race does not ask who: it waits for its runners on the tablet
+// (carrera-salida.html; routine/race-lobby.js). Only parents start routines by hand (01/12). A tap on a routine's name opens its
 // settings. Hidden when there is none today.
 import { api } from "../../api.js";
 import { h } from "../../dom.js";
 import { openChooser, routinesByHand } from "../../routine/chooser.js";
-import { openRoutine } from "../../routine/routine.js";
+import { openRoutine, refreshRoutines } from "../../routine/routine.js";
 import { list as namesList } from "../../routine/words.js";
 import { t } from "../../texts.js";
 import { openedFrom } from "./routine-edit.js";
@@ -27,18 +28,28 @@ export async function routinesToday(redraw) {
     if (startable.has(routine.id)) {
       return h("button", {
         type: "button", class: "btn btn--primary",
-        onclick: () => openChooser([startable.get(routine.id)], { allChosen: true, onStarted: redraw }),
+        onclick: () => launch(startable.get(routine.id)),
       }, t.overview.launch);
     }
     if (raced.has(routine.id)) {
       return h("button", {
         type: "button", class: "btn",
-        onclick: () => openChooser([raced.get(routine.id)], { allChosen: true, onStarted: redraw, again: true }),
+        onclick: () => launch(raced.get(routine.id), true),
       }, t.overview.launchAgain);
     }
     if (grey(routine)) return h("span", { class: "hint" }, t.overview.routineAllDone);
     return null;
   };
+  // A race waits for its runners on the tablet (carrera-salida.html); the others, who has come home.
+  async function launch(routine, again = false) {
+    if (!routine.race) {
+      openChooser([routine], { allChosen: true, onStarted: redraw, again });
+      return;
+    }
+    await api("POST", `api/routines/${routine.id}/lobby?again=${again}`).catch(() => {});
+    refreshRoutines();
+    redraw();
+  }
   const missing = (routine) => {
     const kids = startable.get(routine.id)?.kids.filter((kid) => !kid.done) ?? [];
     return kids.length ? ` · ${t.overview.routineMissing(namesList(kids.map((kid) => kid.name)))}` : "";

@@ -64,4 +64,7 @@ RECENT: list[str] = [
     # 22 · Rutinas de hoy, flexibles (rutinas-flexibles.html, 27/11): a routine that rings at a
     # time, started by hand today for who was left; and who is in a routine going on (kids).
     "ALTER TABLE routine_runs ADD COLUMN by_hand INTEGER",
+    # 23 · La salida de la carrera (carrera-salida.html, 01/12): a race launched by a parent waits
+    # for its runners (JSON {"at": when, "again": started again}); who joined goes in kids.
+    "ALTER TABLE routine_runs ADD COLUMN lobby TEXT",
 ]

@@ -199,21 +199,11 @@ def by_hand(timed: bool = False, routines: RoutinesService = Depends(get_routine
     return [present_by_hand(s) for s in routines.by_hand(timed=timed)]
 
 
-@router.post("/{routine_id}/start", status_code=204)
+@router.post("/{routine_id}/start", status_code=204, dependencies=parent_only)
 def start(routine_id: str, body: StartIn, routines: RoutinesService = Depends(get_routines_service)) -> None:
-    """Start it by hand with the children who have come home (no code: it is for the family)."""
+    """Start it by hand with the children who have come home (a parent: carrera-salida.html, 01/12).
+    A race waits for its runners instead (lobby_api.py)."""
     routines.start(routine_id, body.kids)
-
-
-@router.get("/current")
-def current_routine(
-    routines: RoutinesService = Depends(get_routines_service),
-    libraries: ImageLibraries = Depends(get_image_libraries),
-    store: ConfigStore = Depends(get_config_store),
-):
-    """The routine going on now (null if none): the screen asks every little while."""
-    current = routines.current()
-    return present_current(current, libraries, SongsRepository(store)) if current else None
 
 
 # The routine's screen is for everyone in the house: no parent code (finishing and pausing: control_api.py).

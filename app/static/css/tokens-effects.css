@@ -156,6 +156,11 @@
   --gift-notice: 4s; /* "¡Todavía no es momento de vales!" under the chest, then gone */
   /* Modo carrera (race-effects.css) */
   --race-count-pop: 450ms;
+  --race-lobby-in: 900ms; /* «¡Super carrera!» comes in */
+  --race-lobby-bob: 1.8s; /* a face waiting to join */
+  --race-rumble: 110ms; /* "3, 2, 1": the rockets shake */
+  --race-flame: 160ms;
+  --race-blast: 700ms; /* "¡YA!": off they go */
   --race-beat: 1.6s;
   --race-passed: 1.6s;
   /* The race's party (race-party.js, race-party-effects.css) */

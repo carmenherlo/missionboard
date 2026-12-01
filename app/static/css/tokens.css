@@ -284,6 +284,8 @@
   --race-hint-size: 96px; /* each hint's card */
   --race-road-max: 48vh; /* the S-shaped road (race-road.js) */
   --race-start-count-size: 160px;
+  --race-lobby-ring: 5px; /* each face waiting to join (race-lobby.css) */
+  --race-flame-size: 84px; /* the rockets lit in "3, 2, 1" (race-effects.css) */
   --race-calm: #9fd8ff; /* a pit stop and the landing (carrera-divertida.html) */
   --race-tank-size: 72px; /* a «con cuidado» task's tank (race-road.js) */
   --race-tank-case: #3a4560;

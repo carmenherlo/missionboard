@@ -48,6 +48,7 @@ import { extraTime } from "./extra-time.js";
 import { pause } from "./pause.js";
 import { phases } from "./phases.js";
 import { race } from "./race.js";
+import { raceLobby } from "./race-lobby.js";
 import { raceEnd } from "./race-end.js";
 import { raceView } from "./race-view.js";
 import { remote } from "./remote.js";
@@ -85,6 +86,7 @@ export function startRoutines() {
   // The routine on screen and its pieces share this object: `r.showing` is what is shown
   // now (null: nothing), and every piece adds its functions to it, so they call each other.
   const r = { showing: null };
+  const lobby = raceLobby(() => check()); // a race waiting for its runners (carrera-salida.html)
   Object.assign(r, { check, begin, sync, end, note, now, tick },
     phases(r), heard(r), goal(r), soundtrack(r), trial(r), view(r), kids(r), closing(r), pause(r),
     race(r), raceView(r), raceEnd(r), extraTime(r), remote(r));
@@ -97,6 +99,12 @@ export function startRoutines() {
     } catch {
       return; // no connection now: next time
     }
+    if (data?.lobby) {
+      if (r.showing) r.end();
+      await lobby.show(data);
+      return;
+    }
+    lobby.hide();
     if (!data) {
       // A race whose time ran out on the server first: its result here too, not just gone.
       if (r.showing?.race && !r.showing.finishing && r.raceTime() >= r.showing.data.race.minutes - LATE_CHECK_MIN) r.endRace(true);
@@ -115,7 +123,7 @@ export function startRoutines() {
   // Asks again after each answer (never two at once, even on a slow connection).
   async function keepChecking() {
     await check();
-    setTimeout(keepChecking, r.showing ? CHECK_ON_MS : CHECK_IDLE_MS);
+    setTimeout(keepChecking, r.showing || lobby.on() ? CHECK_ON_MS : CHECK_IDLE_MS);
   }
 
   function begin(data) {
@@ -232,7 +240,8 @@ export function startRoutines() {
   controller = {
     check,
     async reopen() {
-      if (!r.showing) await check(); // the Hoy screen may know it before this device's next check
+      if (!r.showing && !lobby.on()) await check(); // the Hoy screen may know it before this device's next check
+      if (lobby.openPanel()) return;
       if (r.showing) r.reopen();
     },
     trial(data) {

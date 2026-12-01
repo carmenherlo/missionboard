@@ -41,7 +41,7 @@ def landing(client):
 
 
 def start(client, routine, kids):
-    return client.post(f"/api/routines/{routine['id']}/start", json={"kids": kids})
+    return client.post(f"/api/routines/{routine['id']}/start", json={"kids": kids}, headers=PARENT)
 
 
 def test_a_routine_by_hand_has_no_times_of_its_own(client, landing):
