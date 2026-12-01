@@ -242,12 +242,13 @@ export function race(r) {
   // A part done: "¡fiuuu!" and, if faster than the alien would, the turbo: it trips.
   function partOver(leg, time) {
     const state = r.showing.race;
-    raceSounds.whoosh();
+    raceSounds.fanfare(); // everyone did it: something special, then the rocket goes
+    setTimeout(() => raceSounds.whoosh(), 900);
     const share = data().race.ghost / data().race.minutes;
     if (leg.careful || state.flagged || time - state.from >= leg.part.minutes * share || turbos().has(leg.part.id)) return;
     state.turbos.add(leg.part.id);
-    setTimeout(() => raceSounds.turbo(), 500);
-    setTimeout(() => raceSounds.ouch(), 1300);
+    setTimeout(() => raceSounds.turbo(), 1400); // after the fanfare
+    setTimeout(() => raceSounds.ouch(), 2200);
     say([t.race.turboSaid, ...tip("turbo")]);
   }
 
@@ -345,6 +346,7 @@ export function race(r) {
 
   // "¡Hecho!" on a child's card: their task, on their own mission (in a trial, pretend).
   async function markDone(person, partId, done = true) {
+    if (done) raceSounds.ding(); // at the tap, so they know it counted
     if (data().trial) {
       const marks = new Set(r.showing.pretend.get(person.child.id));
       if (done) marks.add(partId);

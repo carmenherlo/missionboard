@@ -266,7 +266,7 @@ export const t = {
     lag: (text) => `−${text}`,
     gap: (seconds) => (seconds < 60 ? `${seconds} s` : `${Math.round(seconds / 60)} min`),
     done: "¡Hecho!",
-    doneAlready: "✓ Hecho",
+    doneAlready: "Hecho",
     notTheirs: "No le toca · ¡ayuda!",
     cheer: "¡Ánimo!",
     cheerSaid: "¡Ánimo, equipo!",

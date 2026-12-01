@@ -7,6 +7,7 @@
 import { avatar } from "../components/avatar.js";
 import { say } from "../components/speech.js";
 import { h } from "../dom.js";
+import { icon } from "../icons.js";
 import { t } from "../texts.js";
 import { raceRoad, tankGauge } from "./race-road.js";
 import { showCount, startScreen } from "./race-start.js";
@@ -134,19 +135,27 @@ export function raceView(r) {
       let action;
       if (!has) action = cheer || h("span", { class: "race-kid__off" }, t.race.notTheirs);
       else if (done) {
-        action = [h("button", { type: "button", class: "btn race-kid__go race-kid__done", onclick: () => r.markDone(person, leg.part.id, false) },
-          t.race.doneAlready), cheer];
+        action = [h("button", { type: "button", class: "race-kid__go race-kid__done", onclick: () => r.markDone(person, leg.part.id, false) },
+          ...doneCard(leg.part, t.race.doneAlready)), cheer];
       } else {
         action = h("button", {
-          type: "button", class: "btn btn--primary race-kid__go", disabled: Boolean(left),
+          type: "button", class: "race-kid__go", disabled: Boolean(left),
           onclick: () => r.markDone(person, leg.part.id),
-        }, left ? (leg.part.slow_minutes ? t.race.tankFor(left) : t.race.doneIn(left)) : t.race.done);
+        }, ...doneCard(leg.part, left ? (leg.part.slow_minutes ? t.race.tankFor(left) : t.race.doneIn(left)) : t.race.done));
       }
       return h("li", {},
         h("div", { class: `race-kid${done ? " race-kid--done" : ""}${has || cheers ? "" : " race-kid--off"}`, style: `--child-color: ${person.colors.color}` },
           h("div", { class: "race-kid__who" }, avatar(person.child, { size: "md" }), h("b", {}, person.child.name)),
           action));
     }));
+  }
+
+  // «¡Hecho!» as a card many can tell without reading: the task's picture and a big ✓.
+  function doneCard(part, label) {
+    return [h("span", { class: "race-kid__pic", "aria-hidden": "true" },
+      part.image_url && h("img", { src: part.image_url, alt: "" }),
+      h("span", { class: "race-kid__tick" }, icon("check"))),
+    h("span", { class: "race-kid__label" }, label)];
   }
 
   // They overtook the ghost: the race shines a moment (race-effects.css).

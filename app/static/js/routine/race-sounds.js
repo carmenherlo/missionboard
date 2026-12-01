@@ -1,7 +1,8 @@
 // What is heard of a race from the bathroom (carrera-divertida.html, 26/11), made by the
 // browser like the app's other sounds: the alien's own call, always the same, so it is
 // known without looking (more often and louder the closer it is), its giggle when it goes
-// ahead, its "¡aaay!" when it trips, its snoring in a pit stop; the turbo; the party's bangs.
+// ahead, its "¡aaay!" when it trips, its snoring in a pit stop; a child's «¡Hecho!», everyone's
+// fanfare; the turbo; the party's bangs.
 import { playEffect } from "../components/sound.js";
 
 const note = (n, at, freq, length, type = "sine", volume = 0.3, to = null) =>
@@ -47,6 +48,22 @@ export const raceSounds = {
       note(n, now, 120, 0.7, "sawtooth", 0.18, 900);
       note(n, now + 0.1, 600, 0.6, "triangle", 0.12, 2400);
       note(n, now + 0.65, 2093, 0.25, "sine", 0.2);
+    });
+  },
+
+  // A child's «¡Hecho!»: "¡ding-ding!", two bright notes going up, the same every time.
+  ding() {
+    playEffect((n, now) => {
+      note(n, now, 1319, 0.15, "triangle", 0.3);
+      note(n, now + 0.1, 1976, 0.35, "sine", 0.3);
+    });
+  },
+
+  // Everyone did the part: "¡ta-ta-ta-táaa!", a fanfare, before the rocket goes.
+  fanfare() {
+    playEffect((n, now) => {
+      [523, 659, 784].forEach((freq, i) => note(n, now + i * 0.12, freq, 0.12, "square", 0.12));
+      [1047, 1319, 1568].forEach((freq) => note(n, now + 0.36, freq, 0.7, "triangle", 0.18));
     });
   },
 

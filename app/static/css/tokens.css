@@ -287,6 +287,9 @@
   --race-lobby-ring: 5px; /* each face waiting to join (race-lobby.css) */
   --race-flame-size: 84px; /* the rockets lit in "3, 2, 1" (race-effects.css) */
   --race-calm: #9fd8ff; /* a pit stop and the landing (carrera-divertida.html) */
+  --race-done-pic: 64px; /* «¡Hecho!»'s card: the task's picture and its tick (race.css) */
+  --race-done-tick: 56px;
+  --race-done-border: 3px;
   --race-tank-size: 72px; /* a «con cuidado» task's tank (race-road.js) */
   --race-tank-case: #3a4560;
   --race-tank-fuel: #ffc233;
