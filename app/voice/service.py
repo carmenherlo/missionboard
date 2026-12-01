@@ -58,11 +58,13 @@ class Voice:
         except VoiceUnavailableError as error:
             logger.warning("No natural voice: %s", error)
 
-    def speak(self, text: str) -> bytes:
-        """The text said aloud, as a WAV file (from the cache when it was said before)."""
+    def speak(self, text: str, slow: float = 1.0) -> bytes:
+        """The text said aloud, as a WAV file (from the cache when it was said before). `slow`: that
+        many times slower; played that much faster, the same words come out higher (the alien's voice)."""
         text = closed(text)
+        style = {**STYLE, "length_scale": STYLE["length_scale"] * slow}
         key = hashlib.sha256(
-            f"{CACHE_VERSION}|{self.model_path.name}|{SPEAKER}|{sorted(STYLE.items())}|{text}".encode()
+            f"{CACHE_VERSION}|{self.model_path.name}|{SPEAKER}|{sorted(style.items())}|{text}".encode()
         ).hexdigest()
         cached = self.cache_dir / f"{key}.wav"
         if cached.is_file():
@@ -74,7 +76,7 @@ class Voice:
             speaker = piper.config.speaker_id_map.get(SPEAKER)
             buffer = io.BytesIO()
             with wave.open(buffer, "wb") as wav:
-                piper.synthesize_wav(text, wav, syn_config=SynthesisConfig(speaker_id=speaker, **STYLE))
+                piper.synthesize_wav(text, wav, syn_config=SynthesisConfig(speaker_id=speaker, **style))
                 silence = int(wav.getframerate() * TAIL_SECONDS) * wav.getsampwidth() * wav.getnchannels()
                 wav.writeframes(bytes(silence))
         audio = buffer.getvalue()

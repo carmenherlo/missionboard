@@ -36,8 +36,10 @@ export function canSpeak() {
 
 // A text, or a list of sentences said one after the other. Whatever was being
 // said stops. Emojis are left out (some voices would read their names).
-// `speed`: above 1, faster and higher (the alien's voice, race-party.js).
-export function say(text, { speed = 1 } = {}) {
+// `style` (the alien's voice, race-party.js): `pitch` above 1, higher at the usual pace (the
+// server says it that much slower, and it is played that much faster); `ring`, a robot's
+// buzz at that many Hz (sound.js). Only with the natural voice; the tablet's, just higher.
+export function say(text, style = {}) {
   quiet();
   const parts = [text].flat()
     .map((part) => part.replace(/\p{Extended_Pictographic}|️/gu, "").replace(/\s+/g, " ").trim())
@@ -45,8 +47,8 @@ export function say(text, { speed = 1 } = {}) {
   if (parts.length) listeners.forEach((listener) => listener(parts));
   if (!parts.length || isOff("voice")) return;
   const turn = saying;
-  if (natural) sayNaturally(parts, turn, speed);
-  else sayWithTablet(parts, speed);
+  if (natural) sayNaturally(parts, turn, style);
+  else sayWithTablet(parts, style);
 }
 
 // Something being said right now (the songs go down under the voice).
@@ -55,26 +57,29 @@ export function speaking() {
   return talking === saying || Boolean(globalThis.speechSynthesis?.speaking);
 }
 
-async function sayNaturally(parts, turn, speed) {
+async function sayNaturally(parts, turn, style) {
   talking = turn;
   try {
-    await playEach(parts, turn, speed);
+    await playEach(parts, turn, style);
   } finally {
     if (talking === turn) talking = null;
   }
 }
 
-async function playEach(parts, turn, speed) {
+// The natural voice's sentence (`pitch`: said slower, to be played faster).
+const voiceUrl = (part, pitch = 1) => `api/voice?text=${encodeURIComponent(part)}${pitch > 1 ? `&slow=${pitch}` : ""}`;
+
+async function playEach(parts, turn, style) {
   // With the audio engine running (a tap since the page loaded), through it: it works in a
   // page inside another too (06/11: <audio> was refused in a Home Assistant panel, in silence).
-  if (!soundLocked()) return playWithEngine(parts, turn, speed);
+  if (!soundLocked()) return playWithEngine(parts, turn, style);
   // All of them asked for at once: the next one is ready when the last ends.
-  const sounds = parts.map((part) => new Audio(`api/voice?text=${encodeURIComponent(part)}`));
+  const sounds = parts.map((part) => new Audio(voiceUrl(part, style.pitch)));
   for (const [index, sound] of sounds.entries()) {
     if (turn !== saying) return;
     sound.volume = Math.min(1, volume("voice"));
     sound.preservesPitch = false; // faster is higher too
-    sound.playbackRate = speed;
+    sound.playbackRate = style.pitch ?? 1;
     playing = sound;
     try {
       await new Promise((resolve, reject) => {
@@ -83,15 +88,15 @@ async function playEach(parts, turn, speed) {
         sound.play().catch(reject);
       });
     } catch {
-      if (turn === saying) sayWithTablet(parts.slice(index), speed); // the rest, with the tablet's voice
+      if (turn === saying) sayWithTablet(parts.slice(index), style); // the rest, with the tablet's voice
       return;
     }
     await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
   }
 }
 
-async function playWithEngine(parts, turn, speed) {
-  const url = (part) => `api/voice?text=${encodeURIComponent(part)}`;
+async function playWithEngine(parts, turn, style) {
+  const url = (part) => voiceUrl(part, style.pitch);
   // All of them asked for at once: the next one is ready when the last ends.
   const clips = parts.map((part) => fetch(url(part)).then((res) => {
     if (!res.ok) throw new Error(`voice: ${res.status}`);
@@ -102,11 +107,11 @@ async function playWithEngine(parts, turn, speed) {
     try {
       const clip = await loading;
       if (turn !== saying) return;
-      const sound = playClip(clip, Math.min(1, volume("voice")), speed);
+      const sound = playClip(clip, Math.min(1, volume("voice")), style);
       playing = sound;
       await sound.done;
     } catch {
-      if (turn === saying) sayWithTablet(parts.slice(index), speed); // the rest, with the tablet's voice
+      if (turn === saying) sayWithTablet(parts.slice(index), style); // the rest, with the tablet's voice
       return;
     }
     if (turn !== saying) return;
@@ -114,15 +119,14 @@ async function playWithEngine(parts, turn, speed) {
   }
 }
 
-function sayWithTablet(parts, speed = 1) {
+function sayWithTablet(parts, { pitch = 1 } = {}) {
   if (!tabletVoice) return;
   for (const part of parts) {
     const utterance = new SpeechSynthesisUtterance(part);
     utterance.voice = tabletVoice;
     utterance.lang = tabletVoice.lang;
     utterance.volume = Math.min(1, volume("voice"));
-    utterance.rate = speed;
-    utterance.pitch = Math.min(2, speed * speed); // 0–2: higher too
+    utterance.pitch = Math.min(2, pitch * pitch); // 0–2
     speechSynthesis.speak(utterance);
   }
 }

@@ -6,6 +6,8 @@
 // remembered on this device (the sound panel changes them). Browsers only
 // allow sound after a tap: the first tap anywhere starts the audio engine.
 
+import { robot } from "./robot-voice.js";
+
 const KEY = "missionboard.sound";
 const USUAL_LEVEL = 0.8;
 const LOUDNESS = { voice: 1, effects: 0.75, ticking: 0.4, music: 0.8 };
@@ -72,16 +74,17 @@ export async function decodeClip(file) {
 }
 
 // { done: a promise for when it ends, pause(): stop it }
-// speed: above 1, faster and higher.
-export function playClip(clip, level, speed = 1) {
+// pitch: above 1, faster and higher; ring: a robot's buzz at that many Hz (speech.js, the alien's voice).
+export function playClip(clip, level, { pitch = 1, ring = 0 } = {}) {
   const ctx = context();
   const gain = ctx.createGain();
   gain.gain.value = level;
   gain.connect(ctx.destination);
   const source = ctx.createBufferSource();
   source.buffer = clip;
-  source.playbackRate.value = speed;
-  source.connect(gain);
+  source.playbackRate.value = pitch;
+  if (ring) robot(ctx, source, gain, ring);
+  else source.connect(gain);
   const done = new Promise((resolve) => { source.onended = resolve; });
   source.start();
   return { done, pause: () => source.stop() };

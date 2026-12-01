@@ -17,10 +17,14 @@ def status(voice: Voice = Depends(get_voice)):
 
 
 @router.get("")
-def speak(text: str = Query(min_length=1, max_length=MAX_TEXT), voice: Voice = Depends(get_voice)):
-    """The text read aloud by the natural voice (WAV); 503 without it."""
+def speak(
+    text: str = Query(min_length=1, max_length=MAX_TEXT),
+    slow: float = Query(default=1.0, ge=1.0, le=3.0),
+    voice: Voice = Depends(get_voice),
+):
+    """The text read aloud by the natural voice (WAV), `slow` times slower; 503 without it."""
     try:
-        audio = voice.speak(text.strip())
+        audio = voice.speak(text.strip(), slow)
     except VoiceUnavailableError as error:
         raise HTTPException(status_code=503, detail="No natural voice") from error
     # The same text always sounds the same: the browser may keep it for a day.

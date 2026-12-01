@@ -3,7 +3,7 @@
 // goes down and the Moon comes down behind them; the alien comes in angry, tries to land on
 // the Moon, is kicked off by the team, stays dizzy and flies off like a shooting star (27/11);
 // then, while the traca, it comes down with a parachute saying «¡Mañana os pillo!» aloud, in
-// its own voice (faster and higher; after the result, if that is still being said; 01/12). The traca of bangers around the Moon, a boom that shakes it all,
+// its own voice (higher and robotic; after the result, if that is still being said; 01/12). The traca of bangers around the Moon, a boom that shakes it all,
 // and a finale of fireworks. Lost: the Moon is there already, and the alien jumps on it, laughing.
 // Over the routine's screen, about 11 seconds (a tap ends it); then the result card stays
 // under it. Pure decoration: with "reduce motion" it does nothing. The moves are in
@@ -18,7 +18,7 @@ const FLUENT = "static/libraries/fluent";
 const COLORS = 6; // --confetti-1…6 (tokens-effects.css)
 const SKY_STARS = 80;
 const CHUTE_AFTER_MS = 500; // gone, a moment; then down with its parachute
-const ALIEN_VOICE = 1.15; // its voice: a little faster and higher (1.45 was too fast, 01/12)
+const ALIEN_VOICE = { pitch: 1.5, ring: 50 }; // a video game's alien: higher at the usual pace, and a robot's buzz (speech.js)
 const QUIET_CHECK_MS = 200; // the result still being said: it waits
 const BANGERS = 40; // the traca, faster and faster
 const SPARKS = 16; // each ring of a firework
@@ -41,7 +41,7 @@ export function raceParty(container, { people, won, title, alienSays }) {
   const moon = h("div", { class: "party__moon" }, ...Array.from({ length: 5 }, () => h("span", { class: "party__crater" })));
   const team = h("div", { class: "party__team" }, people.map((p) => avatar(p.child, { size: "lg" })));
   const alien = h("div", { class: "party__alien" },
-    h("img", { class: "party__chute", src: `${FLUENT}/parachute.svg`, alt: "" }), // its parachute, only at the end
+    h("span", { class: "party__chute" }), // its parachute, only at the end
     h("div", { class: "party__alien-body" }, h("img", { src: `${FLUENT}/alien-monster.svg`, alt: "" }),
       h("span", { class: "party__dizzy" }, h("span"), h("span"), h("span"))),
     h("span", { class: "party__say" }, alienSays));
@@ -108,7 +108,7 @@ function throwOff(party, alien, later, every, says) {
         const waiting = every(QUIET_CHECK_MS, () => {
           if (speaking()) return;
           clearInterval(waiting);
-          say(says, { speed: ALIEN_VOICE });
+          say(says, ALIEN_VOICE);
         });
       });
     });

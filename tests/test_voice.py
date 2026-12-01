@@ -42,3 +42,24 @@ def test_the_voice_ends_in_silence(tmp_path):
         frames = wav.readframes(wav.getnframes())
         tail = int(wav.getframerate() * 0.2) * wav.getsampwidth()
     assert frames[-tail:] == bytes(tail)
+
+
+@pytest.mark.skipif(not DEV_MODEL.is_file(), reason="the voice model is only on a development machine")
+def test_slower_for_the_alien_kept_apart(tmp_path):
+    import io
+    import wave
+
+    voice = Voice(DEV_MODEL, tmp_path)
+
+    def seconds(audio):
+        with wave.open(io.BytesIO(audio)) as wav:
+            return wav.getnframes() / wav.getframerate()
+
+    usual, slow = voice.speak("¡Mañana os pillo!"), voice.speak("¡Mañana os pillo!", slow=1.6)
+    assert seconds(slow) > seconds(usual) * 1.2
+    assert len(list(tmp_path.glob("*.wav"))) == 2
+
+
+def test_slow_has_its_limits(client):
+    assert client.get("/api/voice", params={"text": "Hola", "slow": 0.5}).status_code == 422
+    assert client.get("/api/voice", params={"text": "Hola", "slow": 4}).status_code == 422
