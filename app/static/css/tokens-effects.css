@@ -172,8 +172,8 @@
   --party-moon-top: 42%;
   --party-gold: #ffd60a; /* the podium's top step */
   --party-on-gold: #141a3d;
-  --party-flash: #fff3b0; /* a banger of the traca */
-  --party-flash-edge: rgb(255 180 80 / 0);
+  --party-flash: #eef3ff; /* a banger of the traca: white, like the silver Moon (01/12) */
+  --party-flash-edge: rgb(191 239 255 / 0);
   --party-smoke: rgb(220 225 235 / 0.6);
   --party-shadow: rgb(0 0 0 / 0.6);
   /* The alien, thrown off the Moon when the team wins (race-party-alien-effects.css): its four steps */
@@ -181,6 +181,8 @@
   --party-alien-kick: 800ms; /* tries to land; the team kicks it off */
   --party-alien-dizzy: 1600ms; /* dizzy, «¡Mañana os pillo!» */
   --party-alien-off: 1000ms; /* off like a shooting star */
+  --party-alien-chute: 5000ms; /* and down again with a parachute, «¡Mañana os pillo!» (with the traca) */
+  --party-chute-size: 9rem;
   --party-alien-size: 10rem;
   --party-alien-lost-size: 6rem; /* lost: jumping on the Moon */
   --party-angry: rgb(255 70 70 / 0.95);

@@ -1,7 +1,7 @@
 /* ---------- The alien in the race's party (race-party.js) ----------
    Won (data-alien, its own moment before the traca): it comes in angry, tries to land on the Moon, the
-   team kicks it off, it stays dizzy («¡Mañana os pillo!», the bubble still), and it flies off like a
-   shooting star. Lost: it jumps on the Moon, laughing. Its steps' lengths: --party-alien-* (tokens-effects.css). */
+   team kicks it off, it stays dizzy, and it flies off like a shooting star; then, while the traca, it comes
+   down with a parachute («¡Mañana os pillo!», 01/12). Lost: it jumps on the Moon, laughing. Its steps' lengths: --party-alien-* (tokens-effects.css). */
 
 .party__alien {
   --rest-x: min(calc(50% + var(--party-moon-size) * 0.62), calc(100% - var(--party-alien-size) * 0.6));
@@ -71,10 +71,9 @@
   45% { transform: translateY(-45%) scale(1.15); }
 }
 
-/* 3 · Dizzy: swaying, stars round its head, and its words. */
+/* 3 · Dizzy: swaying, stars round its head. */
 .party[data-alien="dizzy"] .party__alien { left: var(--rest-x); top: calc(var(--rest-y) - 4%); }
 .party[data-alien="dizzy"] .party__alien-body { animation: alien-sway 0.9s ease-in-out infinite; }
-.party[data-alien="dizzy"] .party__say { animation: alien-say-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) forwards; }
 .party[data-alien="dizzy"] .party__dizzy { opacity: 1; }
 
 @keyframes alien-sway {
@@ -154,6 +153,56 @@
   0% { opacity: 0; scale: 0.2; rotate: 0deg; }
   30% { opacity: 1; scale: 1.4; }
   100% { opacity: 0; scale: 0.4; rotate: 90deg; }
+}
+
+/* 5 · Down again with a parachute, swaying, on the right of the Moon, and its words on its left. */
+.party__chute { display: none; }
+
+/* It and its parachute sway together, hanging from the canopy. */
+.party[data-alien="chute"] .party__alien {
+  transform-origin: 50% -60%;
+  animation: alien-chute var(--party-alien-chute) linear forwards, alien-hang 1.6s ease-in-out infinite;
+}
+
+@keyframes alien-hang {
+  0%, 100% { rotate: -9deg; }
+  50% { rotate: 9deg; }
+}
+.party[data-alien="chute"] .party__say {
+  right: 100%;
+  bottom: 70%;
+  animation: alien-say-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) 0.6s forwards;
+}
+
+.party[data-alien="chute"] .party__chute {
+  display: block;
+  position: absolute;
+  bottom: 85%;
+  left: 50%;
+  width: var(--party-chute-size);
+  height: calc(var(--party-chute-size) * 0.5);
+  translate: -50% 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: repeating-linear-gradient(90deg, var(--confetti-1) 0 20%, var(--party-say) 20% 40%);
+}
+
+/* Its strings, down to the alien. */
+.party[data-alien="chute"] .party__chute::before,
+.party[data-alien="chute"] .party__chute::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  width: 2px;
+  height: calc(var(--party-chute-size) * 0.45);
+  background: var(--party-say);
+}
+
+.party[data-alien="chute"] .party__chute::before { left: 8%; rotate: -32deg; transform-origin: top; }
+.party[data-alien="chute"] .party__chute::after { right: 8%; rotate: 32deg; transform-origin: top; }
+
+@keyframes alien-chute {
+  from { left: 86%; top: -15%; scale: 0.7; }
+  to { left: 80%; top: 115%; scale: 1; }
 }
 
 /* Lost: on the Moon, jumping and laughing. */

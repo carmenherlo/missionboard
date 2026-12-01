@@ -1,8 +1,8 @@
 // The race's celebration (carrera-divertida.html, 26/11): «Podio y Luna».
 // Won: the team on the top step of a podium, jumping, with confetti; they rise, the podium
 // goes down and the Moon comes down behind them; the alien comes in angry, tries to land on
-// the Moon, is kicked off by the team, stays dizzy («¡Mañana os pillo!») and flies off like a
-// shooting star (27/11); then a traca of bangers around the Moon, a boom that shakes it all,
+// the Moon, is kicked off by the team, stays dizzy and flies off like a shooting star (27/11);
+// then, while the traca, it comes down with a parachute: «¡Mañana os pillo!» (01/12). The traca of bangers around the Moon, a boom that shakes it all,
 // and a finale of fireworks. Lost: the Moon is there already, and the alien jumps on it, laughing.
 // Over the routine's screen, about 11 seconds (a tap ends it); then the result card stays
 // under it. Pure decoration: with "reduce motion" it does nothing. The moves are in
@@ -15,6 +15,7 @@ import { reducedMotion, tokenMs } from "./motion.js";
 const FLUENT = "static/libraries/fluent";
 const COLORS = 6; // --confetti-1…6 (tokens-effects.css)
 const SKY_STARS = 80;
+const CHUTE_AFTER_MS = 500; // gone, a moment; then down with its parachute
 const BANGERS = 40; // the traca, faster and faster
 const SPARKS = 16; // each ring of a firework
 const LOST_MS = 5000;
@@ -36,6 +37,7 @@ export function raceParty(container, { people, won, title, alienSays }) {
   const moon = h("div", { class: "party__moon" }, ...Array.from({ length: 5 }, () => h("span", { class: "party__crater" })));
   const team = h("div", { class: "party__team" }, people.map((p) => avatar(p.child, { size: "lg" })));
   const alien = h("div", { class: "party__alien" },
+    h("span", { class: "party__chute" }), // its parachute, only at the end
     h("div", { class: "party__alien-body" }, h("img", { src: `${FLUENT}/alien-monster.svg`, alt: "" }),
       h("span", { class: "party__dizzy" }, h("span"), h("span"), h("span"))),
     h("span", { class: "party__say" }, alienSays));
@@ -72,7 +74,8 @@ export function raceParty(container, { people, won, title, alienSays }) {
   });
 }
 
-// The alien's moment (race-party-alien-effects.css): in, kicked off, dizzy, off. Returns how long it lasts.
+// The alien's moment (race-party-alien-effects.css): in, kicked off, dizzy, off; returns how long
+// that lasts. Then, while the Moon's party, down with its parachute.
 function throwOff(party, alien, later, every) {
   const lengths = Object.fromEntries(ALIEN_STEPS.map(([step, fallback]) => [step, tokenMs(`--party-alien-${step}`, fallback)]));
   const at = { in: 0, kick: lengths.in, dizzy: lengths.in + lengths.kick, off: lengths.in + lengths.kick + lengths.dizzy };
@@ -96,6 +99,7 @@ function throwOff(party, alien, later, every) {
       party.append(place(h("span", { class: "party__twinkle" }), centre(party, alien)));
       step("gone");
       raceSounds.pop(0.4);
+      later(CHUTE_AFTER_MS, () => step("chute"));
     });
   });
   return at.off + lengths.off;
