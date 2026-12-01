@@ -105,7 +105,7 @@ export async function viewSeasons() {
   redraws.forEach((redraw) => redraw());
 
   render(
-    pageHeader(t.appearance.seasons, status),
+    appearanceHeader(t.appearance.seasons, status),
     h("main", { class: "page" },
       h("div", { class: "stack" },
         panel(t.settings.seasonsTitle,
@@ -117,13 +117,13 @@ export async function viewSeasons() {
 }
 
 const APPEARANCE = "#/parents/config/appearance";
-const pageHeader = (title, status) => parentsHeader(h("span", { class: "title-line" }, title, status.element),
+export const appearanceHeader = (title, status) => parentsHeader(h("span", { class: "title-line" }, title, status.element),
   { href: APPEARANCE, label: t.appearance.title });
 
 // Apariencia: one row for each screen (more will come).
 export function viewAppearance() {
   const pages = [["home", "home", t.appearance.home], ["missions", "missions", t.appearance.missions],
-    ["seasons", "sun", t.appearance.seasons], ["lab", "play", t.appearance.lab]];
+    ["seasons", "sun", t.appearance.seasons], ["alien", "rocket", t.appearance.alien], ["lab", "play", t.appearance.lab]];
   render(
     parentsHeader(t.appearance.title, { href: "#/parents/config", label: t.config.back }),
     h("main", { class: "page" },
@@ -140,7 +140,7 @@ export async function viewAppearanceHome() {
   const { settings, now } = await loadSettings();
   const status = saveStatus();
   const look = await homeLookPanel({ look: settings.home, picture: now.background_url, status, onReset: viewAppearanceHome });
-  render(pageHeader(t.appearance.home, status), h("main", { class: "page" }, look));
+  render(appearanceHeader(t.appearance.home, status), h("main", { class: "page" }, look));
 }
 
 // Apariencia → Camino de misiones.
@@ -148,5 +148,5 @@ export async function viewAppearanceMissions() {
   const { settings } = await loadSettings();
   const status = saveStatus();
   const look = await routeLookPanel({ look: settings.route, status, onReset: viewAppearanceMissions });
-  render(pageHeader(t.appearance.missions, status), h("main", { class: "page" }, look));
+  render(appearanceHeader(t.appearance.missions, status), h("main", { class: "page" }, look));
 }

@@ -13,7 +13,17 @@ from app.deps import (
 )
 from app.events.service import EventLog
 from app.images.libraries import ImageLibraries
-from app.settings.repository import HomeLook, Notify, RouteLook, Season, SettingsRepository, ShopNotify, StreakWeek
+from app.settings.repository import (
+    ALIEN_SAYS,
+    AlienLook,
+    HomeLook,
+    Notify,
+    RouteLook,
+    Season,
+    SettingsRepository,
+    ShopNotify,
+    StreakWeek,
+)
 from app.settings.service import SettingsService
 from app.settings.week_prizes import WeekPrizeImages, Which
 from app.storage.config_store import ConfigStore
@@ -39,6 +49,7 @@ class SettingsPatch(BaseModel):
     notify: Notify | None = None
     shop_notify: ShopNotify | None = None
     streak_week: StreakWeek | None = None
+    alien: AlienLook | None = None
 
 
 class FeaturesPatch(BaseModel):
@@ -165,3 +176,16 @@ def home_look(store: ConfigStore = Depends(get_config_store), clock: Clock = Dep
     """How the home screen looks, and the picture of the moment for its background."""
     settings = SettingsRepository(store).settings()
     return {"look": settings.home.model_dump(mode="json"), "background_url": _now(settings, clock)["background_url"]}
+
+
+@home_router.get("/alien")
+def alien_today(store: ConfigStore = Depends(get_config_store), clock: Clock = Depends(get_clock)):
+    """The race's alien today (frases-marcianito.html): its sentence and its voice."""
+    alien = SettingsRepository(store).settings().alien
+    today = alien.today(app_day(clock.now()))
+    return {
+        "says": ALIEN_SAYS if today is None else alien.says[today],
+        "today": today,
+        "pitch": alien.pitch,
+        "robot": alien.robot,
+    }

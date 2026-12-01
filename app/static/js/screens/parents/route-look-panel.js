@@ -9,7 +9,7 @@ import { icon } from "../../icons.js";
 import { t } from "../../texts.js";
 import { routeView } from "../child/route.js";
 import { trialStar } from "../child/star-landing.js";
-import { saveSettings } from "./settings-parts.js";
+import { lookChoice, saveSettings } from "./settings-parts.js";
 
 export async function routeLookPanel({ look: saved, status, onReset }) {
   const children = await api("GET", "api/children");
@@ -30,12 +30,7 @@ export async function routeLookPanel({ look: saved, status, onReset }) {
     draw();
     saveSettings(status, { route: { ...look } });
   };
-  const choice = (label, key, choices) => h("div", { class: "setting" },
-    h("span", { class: "setting__label" }, label),
-    h("div", { class: "tabs tabs--wrap" }, choices.map(([value, text]) => h("button", {
-      type: "button", class: `tab${look[key] === value ? " tab--on" : ""}`, "aria-pressed": String(look[key] === value),
-      onclick: () => look[key] !== value && change({ [key]: value }),
-    }, look[key] === value && icon("check"), text))));
+  const choice = lookChoice(look, change);
   const check = (label, key) => h("label", { class: "toggle" },
     h("input", { type: "checkbox", checked: look[key], onchange: (e) => change({ [key]: e.target.checked }) }),
     label);

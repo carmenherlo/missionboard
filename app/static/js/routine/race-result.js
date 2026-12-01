@@ -8,6 +8,7 @@ import { reducedMotion } from "../effects/motion.js";
 import { h } from "../dom.js";
 import { raceParty } from "../effects/race-party.js";
 import { t } from "../texts.js";
+import { alienToday } from "./race-alien.js";
 import { silverMoon } from "./race-view.js";
 import * as script from "./script.js";
 import { countdownText } from "./words.js";
@@ -55,5 +56,7 @@ export function celebrate(layer, result, data, { music, landed = false }) {
     else music.fanfare(); // the end's melody (race-music.js)
   }
   const partyTitle = won ? title : result.outcome === "slow" ? t.race.almost : title;
-  return raceParty(layer, { people: data.people, won, title: partyTitle, alienSays: won ? t.race.alienFlees : t.race.alienLaughs });
+  return raceParty(layer, {
+    people: data.people, won, title: partyTitle, alienSays: won ? "" : t.race.alienLaughs, alienLine: won ? alienToday() : null,
+  });
 }

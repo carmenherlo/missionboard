@@ -51,6 +51,7 @@ _FIELDS = {
     "day": lambda value: f"el {value}",
     "card": lambda value: f"tarjeta «{value}» retirada",
     "route": lambda value: "aspecto de la ruta cambiado",
+    "alien": lambda value: "frases y voz del marcianito cambiadas",
     "notify": lambda value: "avisos al móvil: " + (", ".join(value.phones) or "ninguno"),
     "shop_notify": lambda value: (
         "avisar de los pedidos: " + ("sí" if value.on else "no") + f", recordar a las {value.remind_at}"
@@ -131,6 +132,7 @@ SCREENS = {
     "appearance_missions": ("Apariencia · Camino de misiones", None),
     "appearance_seasons": ("Apariencia · Fondos y estaciones", None),
     "appearance_lab": ("Apariencia · Laboratorio de animaciones", None),
+    "appearance_alien": ("Apariencia · El marcianito", None),
     "stars_settings": ("Estrellas por misión", None),
     "streak_settings": ("Racha y premio de la semana", None),
     "parents_today": ("Padres · Hoy", None),

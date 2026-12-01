@@ -6,9 +6,8 @@ import { confirmBar } from "../../components/confirm-bar.js";
 import { homeKid, homeLookClasses, homeScene } from "../../components/home-look.js";
 import { panel } from "../../components/panel.js";
 import { h } from "../../dom.js";
-import { icon } from "../../icons.js";
 import { t } from "../../texts.js";
-import { saveSettings } from "./settings-parts.js";
+import { lookChoice, saveSettings } from "./settings-parts.js";
 
 const PREVIEW_KIDS = 3;
 
@@ -27,12 +26,7 @@ export async function homeLookPanel({ look: saved, picture, status, onReset }) {
   const check = (label, key, { disabled = false } = {}) => h("label", { class: `toggle${disabled ? " toggle--off" : ""}` },
     h("input", { type: "checkbox", checked: look[key], disabled, onchange: (e) => change({ [key]: e.target.checked }) }),
     label);
-  const choice = (label, key, choices) => h("div", { class: "setting" },
-    h("span", { class: "setting__label" }, label),
-    h("div", { class: "tabs tabs--wrap" }, choices.map(([value, text]) => h("button", {
-      type: "button", class: `tab${look[key] === value ? " tab--on" : ""}`, "aria-pressed": String(look[key] === value),
-      onclick: () => look[key] !== value && change({ [key]: value }),
-    }, look[key] === value && icon("check"), text))));
+  const choice = lookChoice(look, change);
 
   function draw() {
     options.replaceChildren(

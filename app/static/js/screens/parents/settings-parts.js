@@ -5,6 +5,7 @@ import { api } from "../../api.js";
 import { panel } from "../../components/panel.js";
 import { stepper } from "../../components/stepper.js";
 import { h } from "../../dom.js";
+import { icon } from "../../icons.js";
 
 export const loadSettings = () => api("GET", "api/settings");
 
@@ -36,3 +37,11 @@ export function settingStepper({ label, hint, ...options }) {
 export function featurePanel(title, theSwitch, ...more) {
   return panel(title, h("div", { class: "stack stack--tight" }, theSwitch, ...more));
 }
+
+// "Velo  [Nada] [✓ Poco] [Mucho]": one of a few, tapped and saved (`change({ key: value })`).
+export const lookChoice = (look, change) => (label, key, choices) => h("div", { class: "setting" },
+  h("span", { class: "setting__label" }, label),
+  h("div", { class: "tabs tabs--wrap" }, choices.map(([value, text]) => h("button", {
+    type: "button", class: `tab${look[key] === value ? " tab--on" : ""}`, "aria-pressed": String(look[key] === value),
+    onclick: () => look[key] !== value && change({ [key]: value }),
+  }, look[key] === value && icon("check"), text))));

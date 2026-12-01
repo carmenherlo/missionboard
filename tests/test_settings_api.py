@@ -151,3 +151,34 @@ def test_how_the_route_looks_changed_in_ajustes_and_sent_with_the_childs_day(cli
         assert patch(client, route={**changed, **wrong}).status_code == 422
     client.post("/api/settings/route/reset", headers=PARENT)
     assert client.get(f"/api/children/{child['id']}/today").json()["route_look"] == look
+
+
+def test_the_aliens_sentence_of_the_day_in_turns_and_its_voice(client, clock, data_dir):
+    got = client.get("/api/home/alien").json()  # the tablet, at the race's end: no parent code
+    assert got == {"says": "¡Mañana os pillo!", "today": 0, "pitch": "high", "robot": "little"}
+    alien = {"says": [" ¡Uno! ", "¡Dos!", "¡Tres!"], "pitch": "higher", "robot": "much"}
+    assert patch(client, alien=alien).status_code == 200
+    assert yaml.safe_load(config_path(data_dir).read_text())["settings"]["alien"]["says"] == [
+        "¡Uno!",
+        "¡Dos!",
+        "¡Tres!",
+    ]
+    assert descriptions(client)[0] == "Cambiaste los ajustes · frases y voz del marcianito cambiadas"
+    said = []
+    for _ in range(4):
+        said.append(client.get("/api/home/alien").json()["says"])
+        clock.moment += timedelta(days=1)
+    assert sorted(said[:3]) == ["¡Dos!", "¡Tres!", "¡Uno!"] and said[3] == said[0]  # each day the next one
+    assert client.get("/api/home/alien").json()["robot"] == "much"
+    for wrong in ({"pitch": "squeaky"}, {"robot": "loud"}, {"says": [""]}, {"says": ["x" * 61]}):
+        assert patch(client, alien={**alien, **wrong}).status_code == 422
+
+
+def test_without_sentences_the_alien_says_the_apps(client):
+    assert patch(client, alien={"says": [], "pitch": "normal", "robot": "none"}).status_code == 200
+    assert client.get("/api/home/alien").json() == {
+        "says": "¡Mañana os pillo!",
+        "today": None,
+        "pitch": "normal",
+        "robot": "none",
+    }

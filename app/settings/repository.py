@@ -7,9 +7,10 @@ version changing a default does not change theirs. Invalid values stop the app
 at startup with a clear error instead of misbehaving later.
 """
 
-from typing import Literal
+from datetime import date
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
 
 from app.storage.config_store import ConfigStore
 
@@ -148,6 +149,25 @@ class StreakWeek(BaseModel):
         return days
 
 
+ALIEN_SAYS = "¡Mañana os pillo!"
+Saying = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
+
+
+class AlienLook(BaseModel):
+    """The race's alien (frases-marcianito.html, 01/12): what it says when the team beats it,
+    one sentence a day, in turns; and its voice: how high, and how much of a robot's buzz."""
+
+    model_config = ConfigDict(extra="ignore", frozen=True)
+
+    says: tuple[Saying, ...] = (ALIEN_SAYS,)
+    pitch: Literal["normal", "high", "higher"] = "high"
+    robot: Literal["none", "little", "much"] = "little"
+
+    def today(self, day: date) -> int | None:
+        """Which sentence it says on `day` (none left: the app's own)."""
+        return day.toordinal() % len(self.says) if self.says else None
+
+
 class Settings(BaseModel):
     model_config = ConfigDict(extra="ignore", frozen=True)
 
@@ -161,6 +181,7 @@ class Settings(BaseModel):
     shop_notify: ShopNotify = ShopNotify()
     # Rachas: a day counts with all their missions done (fixed, 20/11).
     streak_week: StreakWeek = StreakWeek()
+    alien: AlienLook = AlienLook()
 
     @field_validator("seasons")
     @classmethod

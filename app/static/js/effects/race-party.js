@@ -2,7 +2,7 @@
 // Won: the team on the top step of a podium, jumping, with confetti; they rise, the podium
 // goes down and the Moon comes down behind them; the alien comes in angry, tries to land on
 // the Moon, is kicked off by the team, stays dizzy and flies off like a shooting star (27/11);
-// then, while the traca, it comes down with a parachute saying «¡Mañana os pillo!» aloud, in
+// then, while the traca, it comes down with a parachute saying today's sentence aloud (race-alien.js), in
 // its own voice (higher and robotic; after the result, if that is still being said; 01/12). The traca of bangers around the Moon, a boom that shakes it all,
 // and a finale of fireworks. Lost: the Moon is there already, and the alien jumps on it, laughing.
 // Over the routine's screen, about 11 seconds (a tap ends it); then the result card stays
@@ -18,7 +18,6 @@ const FLUENT = "static/libraries/fluent";
 const COLORS = 6; // --confetti-1…6 (tokens-effects.css)
 const SKY_STARS = 80;
 const CHUTE_AFTER_MS = 500; // gone, a moment; then down with its parachute
-const ALIEN_VOICE = { pitch: 1.5, ring: 50 }; // a video game's alien: higher at the usual pace, and a robot's buzz (speech.js)
 const QUIET_CHECK_MS = 200; // the result still being said: it waits
 const BANGERS = 40; // the traca, faster and faster
 const SPARKS = 16; // each ring of a firework
@@ -32,7 +31,8 @@ const place = (node, vars) => { for (const [key, value] of Object.entries(vars))
 
 // `container`: where it goes over (the routine's layer); `people`: the children who ran it.
 // Resolves once it is over.
-export function raceParty(container, { people, won, title, alienSays }) {
+// `alienSays`: its laugh when it wins; `alienLine`: won, what it says and how (race-alien.js, a promise).
+export function raceParty(container, { people, won, title, alienSays = "", alienLine = null }) {
   if (reducedMotion()) return Promise.resolve();
   const timers = [];
   const later = (ms, action) => timers.push(setTimeout(action, ms));
@@ -72,7 +72,7 @@ export function raceParty(container, { people, won, title, alienSays }) {
     const confetti = every(70, () => fall(party));
     later(podiumMs, () => { clearInterval(confetti); party.dataset.phase = "rise"; });
     later(podiumMs + riseMs, () => {
-      const thrown = throwOff(party, alien, later, every, alienSays);
+      const thrown = throwOff(party, alien, later, every, alienLine);
       later(thrown, () => moonParty(party, later, every, finish));
     });
   });
@@ -80,7 +80,7 @@ export function raceParty(container, { people, won, title, alienSays }) {
 
 // The alien's moment (race-party-alien-effects.css): in, kicked off, dizzy, off; returns how long
 // that lasts. Then, while the Moon's party, down with its parachute.
-function throwOff(party, alien, later, every, says) {
+function throwOff(party, alien, later, every, line) {
   const lengths = Object.fromEntries(ALIEN_STEPS.map(([step, fallback]) => [step, tokenMs(`--party-alien-${step}`, fallback)]));
   const at = { in: 0, kick: lengths.in, dizzy: lengths.in + lengths.kick, off: lengths.in + lengths.kick + lengths.dizzy };
   const step = (name) => { party.dataset.alien = name; };
@@ -105,10 +105,13 @@ function throwOff(party, alien, later, every, says) {
       raceSounds.pop(0.4);
       later(CHUTE_AFTER_MS, () => {
         step("chute");
-        const waiting = every(QUIET_CHECK_MS, () => {
-          if (speaking()) return;
-          clearInterval(waiting);
-          say(says, ALIEN_VOICE);
+        line?.then(({ says, voice }) => {
+          if (!party.isConnected) return; // tapped away meanwhile
+          const waiting = every(QUIET_CHECK_MS, () => {
+            if (speaking()) return;
+            clearInterval(waiting);
+            say(says, voice);
+          });
         });
       });
     });

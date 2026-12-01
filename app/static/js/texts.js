@@ -450,6 +450,24 @@ export const t = {
     missions: "Camino de misiones",
     seasons: "Fondos y estaciones",
     lab: "Laboratorio de animaciones",
+    alien: "El marcianito",
+  },
+  // Apariencia → El marcianito (frases-marcianito.html)
+  alienLook: {
+    saysTitle: "Cuando le ganáis",
+    saysHint: "Lo que dice al bajar en paracaídas. Cada día, la siguiente.",
+    today: "hoy",
+    none: "Sin frases: dirá «¡Mañana os pillo!».",
+    listen: "Escuchar",
+    remove: "Quitar",
+    newSays: "Frase nueva",
+    add: "Añadir frase",
+    voiceTitle: "Su voz",
+    pitch: "Aguda",
+    pitches: [["normal", "Normal"], ["high", "Aguda"], ["higher", "Muy aguda"]],
+    robot: "Robot",
+    robots: [["none", "Sin"], ["little", "Poco"], ["much", "Mucho"]],
+    test: "Probar la voz",
   },
   // Apariencia → Laboratorio de animaciones (laboratorio-animaciones.html)
   lab: {
