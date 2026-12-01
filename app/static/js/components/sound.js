@@ -72,13 +72,15 @@ export async function decodeClip(file) {
 }
 
 // { done: a promise for when it ends, pause(): stop it }
-export function playClip(clip, level) {
+// speed: above 1, faster and higher.
+export function playClip(clip, level, speed = 1) {
   const ctx = context();
   const gain = ctx.createGain();
   gain.gain.value = level;
   gain.connect(ctx.destination);
   const source = ctx.createBufferSource();
   source.buffer = clip;
+  source.playbackRate.value = speed;
   source.connect(gain);
   const done = new Promise((resolve) => { source.onended = resolve; });
   source.start();

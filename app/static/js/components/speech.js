@@ -36,7 +36,8 @@ export function canSpeak() {
 
 // A text, or a list of sentences said one after the other. Whatever was being
 // said stops. Emojis are left out (some voices would read their names).
-export function say(text) {
+// `speed`: above 1, faster and higher (the alien's voice, race-party.js).
+export function say(text, { speed = 1 } = {}) {
   quiet();
   const parts = [text].flat()
     .map((part) => part.replace(/\p{Extended_Pictographic}|️/gu, "").replace(/\s+/g, " ").trim())
@@ -44,8 +45,8 @@ export function say(text) {
   if (parts.length) listeners.forEach((listener) => listener(parts));
   if (!parts.length || isOff("voice")) return;
   const turn = saying;
-  if (natural) sayNaturally(parts, turn);
-  else sayWithTablet(parts);
+  if (natural) sayNaturally(parts, turn, speed);
+  else sayWithTablet(parts, speed);
 }
 
 // Something being said right now (the songs go down under the voice).
@@ -54,24 +55,26 @@ export function speaking() {
   return talking === saying || Boolean(globalThis.speechSynthesis?.speaking);
 }
 
-async function sayNaturally(parts, turn) {
+async function sayNaturally(parts, turn, speed) {
   talking = turn;
   try {
-    await playEach(parts, turn);
+    await playEach(parts, turn, speed);
   } finally {
     if (talking === turn) talking = null;
   }
 }
 
-async function playEach(parts, turn) {
+async function playEach(parts, turn, speed) {
   // With the audio engine running (a tap since the page loaded), through it: it works in a
   // page inside another too (06/11: <audio> was refused in a Home Assistant panel, in silence).
-  if (!soundLocked()) return playWithEngine(parts, turn);
+  if (!soundLocked()) return playWithEngine(parts, turn, speed);
   // All of them asked for at once: the next one is ready when the last ends.
   const sounds = parts.map((part) => new Audio(`api/voice?text=${encodeURIComponent(part)}`));
   for (const [index, sound] of sounds.entries()) {
     if (turn !== saying) return;
     sound.volume = Math.min(1, volume("voice"));
+    sound.preservesPitch = false; // faster is higher too
+    sound.playbackRate = speed;
     playing = sound;
     try {
       await new Promise((resolve, reject) => {
@@ -80,14 +83,14 @@ async function playEach(parts, turn) {
         sound.play().catch(reject);
       });
     } catch {
-      if (turn === saying) sayWithTablet(parts.slice(index)); // the rest, with the tablet's voice
+      if (turn === saying) sayWithTablet(parts.slice(index), speed); // the rest, with the tablet's voice
       return;
     }
     await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
   }
 }
 
-async function playWithEngine(parts, turn) {
+async function playWithEngine(parts, turn, speed) {
   const url = (part) => `api/voice?text=${encodeURIComponent(part)}`;
   // All of them asked for at once: the next one is ready when the last ends.
   const clips = parts.map((part) => fetch(url(part)).then((res) => {
@@ -99,11 +102,11 @@ async function playWithEngine(parts, turn) {
     try {
       const clip = await loading;
       if (turn !== saying) return;
-      const sound = playClip(clip, Math.min(1, volume("voice")));
+      const sound = playClip(clip, Math.min(1, volume("voice")), speed);
       playing = sound;
       await sound.done;
     } catch {
-      if (turn === saying) sayWithTablet(parts.slice(index)); // the rest, with the tablet's voice
+      if (turn === saying) sayWithTablet(parts.slice(index), speed); // the rest, with the tablet's voice
       return;
     }
     if (turn !== saying) return;
@@ -111,13 +114,15 @@ async function playWithEngine(parts, turn) {
   }
 }
 
-function sayWithTablet(parts) {
+function sayWithTablet(parts, speed = 1) {
   if (!tabletVoice) return;
   for (const part of parts) {
     const utterance = new SpeechSynthesisUtterance(part);
     utterance.voice = tabletVoice;
     utterance.lang = tabletVoice.lang;
     utterance.volume = Math.min(1, volume("voice"));
+    utterance.rate = speed;
+    utterance.pitch = Math.min(2, speed * speed); // 0–2: higher too
     speechSynthesis.speak(utterance);
   }
 }

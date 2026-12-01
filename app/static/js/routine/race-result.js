@@ -4,6 +4,7 @@
 import { avatar } from "../components/avatar.js";
 import { isOff, sounds } from "../components/sound.js";
 import { say } from "../components/speech.js";
+import { reducedMotion } from "../effects/motion.js";
 import { h } from "../dom.js";
 import { raceParty } from "../effects/race-party.js";
 import { t } from "../texts.js";
@@ -45,7 +46,8 @@ export function celebrate(layer, result, data, { music, landed = false }) {
   const title = titleOf(result);
   const sentences = won
     ? [script.goalSay(data), said(title), result.stars ? t.race.starsSaid(result.stars, data.people.length) : null,
-        waitsForJudges(result, data) ? t.race.judgesSaid : null, t.race.wonSaid]
+        waitsForJudges(result, data) ? t.race.judgesSaid : null,
+        reducedMotion() ? t.race.wonSaid : null] // with the party, the alien says it itself (race-party.js)
     : [result.outcome === "slow" ? t.race.slowSaid : t.race.lostSaid]; // nobody named: nobody to blame
   say([landed ? t.race.landedSaid : null, ...sentences].filter(Boolean));
   if (won) {

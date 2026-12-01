@@ -1,7 +1,7 @@
 /* ---------- The alien in the race's party (race-party.js) ----------
    Won (data-alien, its own moment before the traca): it comes in angry, tries to land on the Moon, the
    team kicks it off, it stays dizzy, and it flies off like a shooting star; then, while the traca, it comes
-   down with a parachute («¡Mañana os pillo!», 01/12). Lost: it jumps on the Moon, laughing. Its steps' lengths: --party-alien-* (tokens-effects.css). */
+   down with a parachute, saying «¡Mañana os pillo!» aloud (01/12). Lost: it jumps on the Moon, laughing. Its steps' lengths: --party-alien-* (tokens-effects.css). */
 
 .party__alien {
   --rest-x: min(calc(50% + var(--party-moon-size) * 0.62), calc(100% - var(--party-alien-size) * 0.6));
@@ -81,11 +81,6 @@
   50% { rotate: 14deg; }
 }
 
-@keyframes alien-say-pop {
-  from { opacity: 0; scale: 0.3; }
-  to { opacity: 1; scale: 1; }
-}
-
 .party__dizzy { position: absolute; top: 2%; left: 50%; opacity: 0; }
 
 .party__dizzy span {
@@ -155,7 +150,7 @@
   100% { opacity: 0; scale: 0.4; rotate: 90deg; }
 }
 
-/* 5 · Down again with a parachute, swaying, on the right of the Moon, and its words on its left. */
+/* 5 · Down again with a parachute, swaying, on the right of the Moon; its words are heard (race-party.js), not shown. */
 .party__chute { display: none; }
 
 /* It and its parachute sway together, hanging from the canopy. */
@@ -168,12 +163,6 @@
   0%, 100% { rotate: -9deg; }
   50% { rotate: 9deg; }
 }
-.party[data-alien="chute"] .party__say {
-  right: 100%;
-  bottom: 70%;
-  animation: alien-say-pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) 0.6s forwards;
-}
-
 .party[data-alien="chute"] .party__chute {
   display: block;
   position: absolute;
