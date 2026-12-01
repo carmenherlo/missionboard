@@ -8,12 +8,11 @@ import { avatar } from "../components/avatar.js";
 import { say } from "../components/speech.js";
 import { h } from "../dom.js";
 import { t } from "../texts.js";
-import { RIVAL, raceRoad, tankGauge } from "./race-road.js";
+import { raceRoad, tankGauge } from "./race-road.js";
+import { showCount, startScreen } from "./race-start.js";
 import * as script from "./script.js";
 import { countdownText, list } from "./words.js";
 
-const FLUENT = "static/libraries/fluent";
-const img = (name, cls) => h("img", { class: cls, src: `${FLUENT}/${name}.svg`, alt: "" });
 const EVEN_MIN = 0.5;
 export const silverMoon = () => h("span", { class: "silver-moon", "aria-hidden": "true" });
 const GO_SHOWN_S = 1.2; // "¡YA!" stays on screen this long
@@ -29,15 +28,7 @@ export function raceView(r) {
     const hints = h("ul", { class: "race__hints" });
     const until = h("p", { class: "race__until" });
     const tank = h("div", { class: "race__tank", hidden: true }); // «con cuidado»: the tank filling
-    const start = h("div", { class: "race__start", hidden: true },
-      h("h2", { class: "race__start-title" }, t.race.title(data.name)),
-      h("div", { class: "race__line" },
-        data.people.map((p) => h("div", { class: "race__racer", style: `--child-color: ${p.colors.color}` },
-          avatar(p.child, { size: "lg" }), h("b", {}, p.child.name))),
-        h("span", { class: "race__versus" }, t.race.versus),
-        h("div", { class: "race__racer race__racer--ghost" }, img(RIVAL), h("b", {}, t.race.ghost))),
-      record ? h("p", { class: "race__trained" }, t.race.trained(record)) : "",
-      h("div", { class: "race__count" }));
+    const start = startScreen(data, record);
     const result = h("div", { class: "race__result", hidden: true });
     view.race.replaceChildren(
       h("div", { class: "race__space" }, big, road),
@@ -64,17 +55,7 @@ export function raceView(r) {
     const starting = time < 0;
     const go = time >= 0 && time < GO_SHOWN_S / 60 && race.counted === 0 && race.from === 0; // "¡YA!" a moment
     parts.start.hidden = !(starting || go) || race.ended;
-    parts.start.classList.toggle("race__start--counting", starting); // the rockets lit (race-effects.css)
-    parts.start.classList.toggle("race__start--go", go); // and off they go
-    if (starting || go) {
-      const count = Math.ceil(-time * 60);
-      const shown = go ? t.race.go : count <= 3 ? String(count) : "";
-      if (parts.start.lastChild.textContent !== shown) {
-        parts.start.lastChild.textContent = shown;
-        parts.start.lastChild.dataset.beat = String(count % 2); // a new number: its jump again (race-effects.css)
-        parts.start.lastChild.classList.toggle("race__count--go", go);
-      }
-    }
+    if (starting || go) showCount(parts.start, Math.ceil(-time * 60), go);
     view.time.textContent = data.paused ? t.routine.paused : race.flagged ? t.race.landingTop
       : t.race.leftInTotal(countdownText((data.race.minutes - Math.max(0, time)) * 60));
     r.renderPause({ kind: race.ended ? "done" : "part" });

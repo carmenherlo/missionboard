@@ -6,14 +6,14 @@
 // In the parents' zone (or on the parents' phone): a bar on top instead, as remote.js, with
 // who joined, «¡Empezar ya!» and «Cancelar»; silent.
 import { api } from "../api.js";
-import { avatar, loadAvatars } from "../components/avatar.js";
+import { loadAvatars } from "../components/avatar.js";
 import { sounds } from "../components/sound.js";
 import { say } from "../components/speech.js";
 import { h } from "../dom.js";
-import { icon } from "../icons.js";
 import { rememberedCode } from "../remembered-device.js";
 import { t } from "../texts.js";
 import { askParentCode } from "./code-dialog.js";
+import { lobbyScreen } from "./race-lobby-view.js";
 import { inParents } from "./view.js";
 import { list } from "./words.js";
 
@@ -49,22 +49,14 @@ export function raceLobby(check) {
   }
 
   function build(data) {
-    const holder = h("div", { class: "race-lobby__code" }); // the parents' code, to call it off
-    const kids = h("div", { class: "race__line race-lobby__kids" });
-    const go = h("button", { type: "button", class: "btn btn--primary btn--big race-lobby__go", onclick: start }, t.lobby.go);
-    const layer = h("section", { class: "race-lobby", "aria-label": t.lobby.title, hidden: true },
-      h("button", { type: "button", class: "icon-button race-lobby__close", "aria-label": t.lobby.cancel, onclick: askCancel },
-        icon("close")),
-      h("h2", { class: "race-lobby__title" }, t.lobby.title),
-      h("p", { class: "race-lobby__name" }, data.name),
-      h("p", { class: "race-lobby__who" }, t.lobby.who, h("small", {}, t.lobby.hint)),
-      kids, go, holder);
+    const screen = lobbyScreen(data.name, { onJoin: join, onGo: start, onClose: askCancel, closeLabel: t.lobby.cancel });
+    screen.layer.hidden = true;
     const label = h("span", { class: "remote-bar__label" });
     const panel = h("div", { class: "remote-panel", hidden: true });
     const toggle = h("button", { type: "button", class: "remote-bar__toggle", onclick: () => openPanel(panel.hidden) },
       label, h("span", { class: "remote-bar__arrow", "aria-hidden": "true" }, "▾"));
     const bar = h("section", { class: "remote-bar", "aria-label": t.lobby.title, hidden: true }, toggle, panel);
-    return { data, layer, kids, go, holder, bar, label, panel, heard: false, drawn: null };
+    return { data, screen, layer: screen.layer, holder: screen.holder, bar, label, panel, heard: false, drawn: null };
   }
 
   // Who can run, who joined: on the tablet their faces; on a parent's device, the bar.
@@ -72,12 +64,7 @@ export function raceLobby(check) {
     const { data } = shown;
     const all = data.lobby.kids;
     const joined = all.filter((kid) => kid.chosen);
-    shown.kids.replaceChildren(...all.map((kid) => h("button", {
-      type: "button", class: `race__racer race-lobby__kid${kid.chosen ? " race-lobby__kid--in" : ""}`,
-      style: `--child-color: ${kid.colors.color}`, disabled: kid.done, "aria-pressed": String(kid.chosen),
-      onclick: () => join(kid),
-    }, avatar(kid, { size: "lg" }), h("b", {}, kid.name), kid.done ? h("small", {}, t.routine.alreadyDone) : "")));
-    shown.go.hidden = joined.length === 0;
+    shown.screen.draw(all);
     shown.label.textContent = `🚀 ${data.name} · ${t.lobby.choosing}`;
     shown.panel.replaceChildren(
       h("p", {}, t.lobby.joined, " ", h("b", {}, joined.length ? list(joined.map((kid) => kid.name)) : t.lobby.nobody)),

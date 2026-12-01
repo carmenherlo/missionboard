@@ -1,5 +1,5 @@
 /* ---------- Apariencia → Laboratorio de animaciones (animation-lab.js) ----------
-   The race's end over the whole screen, as on the tablet: the result card, and the party over it. */
+   The race's start and end over the whole screen, as on the tablet: «¡Super carrera!» and its countdown; the result card, and the party over it. */
 
 .lab__stage {
   position: fixed;
