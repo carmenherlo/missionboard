@@ -163,31 +163,18 @@
   0%, 100% { rotate: -9deg; }
   50% { rotate: 9deg; }
 }
+/* The library's parachute (the same style as the alien): its canopy and strings only (its own
+   jumper is clipped off), the alien hanging where the jumper was. */
 .party[data-alien="chute"] .party__chute {
   display: block;
   position: absolute;
-  bottom: 85%;
+  bottom: 80%;
   left: 50%;
   width: var(--party-chute-size);
-  height: calc(var(--party-chute-size) * 0.5);
+  margin-bottom: calc(var(--party-chute-size) * -0.4);
   translate: -50% 0;
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  background: repeating-linear-gradient(90deg, var(--confetti-1) 0 20%, var(--party-say) 20% 40%);
+  clip-path: inset(0 0 40% 0);
 }
-
-/* Its strings, down to the alien. */
-.party[data-alien="chute"] .party__chute::before,
-.party[data-alien="chute"] .party__chute::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  width: 2px;
-  height: calc(var(--party-chute-size) * 0.45);
-  background: var(--party-say);
-}
-
-.party[data-alien="chute"] .party__chute::before { left: 8%; rotate: -32deg; transform-origin: top; }
-.party[data-alien="chute"] .party__chute::after { right: 8%; rotate: 32deg; transform-origin: top; }
 
 @keyframes alien-chute {
   from { left: 86%; top: -15%; scale: 0.7; }

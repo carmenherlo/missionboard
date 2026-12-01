@@ -182,7 +182,7 @@
   --party-alien-dizzy: 1600ms; /* dizzy, «¡Mañana os pillo!» */
   --party-alien-off: 1000ms; /* off like a shooting star */
   --party-alien-chute: 5000ms; /* and down again with a parachute, «¡Mañana os pillo!» (with the traca) */
-  --party-chute-size: 9rem;
+  --party-chute-size: 18rem;
   --party-alien-size: 10rem;
   --party-alien-lost-size: 6rem; /* lost: jumping on the Moon */
   --party-angry: rgb(255 70 70 / 0.95);

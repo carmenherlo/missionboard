@@ -18,7 +18,7 @@ const FLUENT = "static/libraries/fluent";
 const COLORS = 6; // --confetti-1…6 (tokens-effects.css)
 const SKY_STARS = 80;
 const CHUTE_AFTER_MS = 500; // gone, a moment; then down with its parachute
-const ALIEN_VOICE = 1.45; // its voice: faster and higher
+const ALIEN_VOICE = 1.15; // its voice: a little faster and higher (1.45 was too fast, 01/12)
 const QUIET_CHECK_MS = 200; // the result still being said: it waits
 const BANGERS = 40; // the traca, faster and faster
 const SPARKS = 16; // each ring of a firework
@@ -41,7 +41,7 @@ export function raceParty(container, { people, won, title, alienSays }) {
   const moon = h("div", { class: "party__moon" }, ...Array.from({ length: 5 }, () => h("span", { class: "party__crater" })));
   const team = h("div", { class: "party__team" }, people.map((p) => avatar(p.child, { size: "lg" })));
   const alien = h("div", { class: "party__alien" },
-    h("span", { class: "party__chute" }), // its parachute, only at the end
+    h("img", { class: "party__chute", src: `${FLUENT}/parachute.svg`, alt: "" }), // its parachute, only at the end
     h("div", { class: "party__alien-body" }, h("img", { src: `${FLUENT}/alien-monster.svg`, alt: "" }),
       h("span", { class: "party__dizzy" }, h("span"), h("span"), h("span"))),
     h("span", { class: "party__say" }, alienSays));

@@ -302,7 +302,7 @@ export const t = {
     resultWon: "¡LE GANASTEIS!",
     resultSlow: "¡Casi! Esta vez ganó el extraterrestre",
     wonSaid: "El marcianito se va diciendo: ¡mañana os pillo!",
-    alienFlees: "¡Mañana os pillo!",
+    alienFlees: "¡Mañana os piiiillooooo!",
     alienLaughs: "¡Ji, ji, ji!",
     almost: "¡Por muy poco!",
     flag: "🏁 ¡Meta!",
