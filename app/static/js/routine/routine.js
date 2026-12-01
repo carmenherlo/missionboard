@@ -55,7 +55,11 @@ import { soundtrack } from "./soundtrack.js";
 import { trial } from "./trial.js";
 import { view } from "./view.js";
 
-const CHECK_MS = 20_000; // how often it asks the server (and how the kids' missions go)
+// How often it asks the server (and how the kids' missions go): often, so that a routine started
+// on one device shows on the others at once, and a parent's change reaches everyone.
+const CHECK_IDLE_MS = 2000;
+const CHECK_ON_MS = 1000; // with a routine going on
+const NOTICES_MS = 20_000;
 const TICK_MS = 250; // how often the clock moves (the second hand, smoothly)
 const LATE_CHECK_MIN = 0.5; // a race this close to its time when the server says it is over: lost
 
@@ -108,6 +112,12 @@ export function startRoutines() {
     }
   }
 
+  // Asks again after each answer (never two at once, even on a slow connection).
+  async function keepChecking() {
+    await check();
+    setTimeout(keepChecking, r.showing ? CHECK_ON_MS : CHECK_IDLE_MS);
+  }
+
   function begin(data) {
     const view = r.buildView();
     r.showing = {
@@ -154,11 +164,15 @@ export function startRoutines() {
 
   function sync(data) {
     if (data.paused && !r.showing.data.paused) r.paused(); // paused from another device
+    const changed = sameButNow(data) !== sameButNow(r.showing.data);
     r.showing.data = data;
     r.showing.fetchedAt = Date.now();
+    if (!changed) return; // asked every second: drawn again only when something changed
     r.renderPeople();
-    r.drawPanel();
+    r.drawPanel(true);
   }
+
+  const sameButNow = ({ now: _, ...rest }) => JSON.stringify(rest);
 
   function end() {
     r.showing.stopListening?.();
@@ -217,13 +231,15 @@ export function startRoutines() {
   addEventListener("hashchange", () => r.showing && r.place());
   controller = {
     check,
-    reopen: () => r.showing && r.reopen(),
+    async reopen() {
+      if (!r.showing) await check(); // the Hoy screen may know it before this device's next check
+      if (r.showing) r.reopen();
+    },
     trial(data) {
       if (r.showing) r.end();
       r.begin(data);
     },
   };
-  check();
-  setInterval(check, CHECK_MS);
-  startNotices(CHECK_MS);
+  keepChecking();
+  startNotices(NOTICES_MS);
 }

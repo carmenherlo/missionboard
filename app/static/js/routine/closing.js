@@ -36,7 +36,7 @@ export function closing(r) {
 
   // ✕: a trial, or its goal already celebrated, just goes; otherwise, the choice.
   function askClose() {
-    if (r.isRemote()) { // the parents' phone: back to its bar
+    if (r.controlsHere()) { // the parents' phone, or the parents' zone: back to its bar
       r.showBig(false);
       return;
     }
@@ -69,7 +69,7 @@ export function closing(r) {
   // The beating clock (or "Rutina en marcha · Abrir", in the parents' zone): shown again here;
   // from the parents' zone, to the home screen with it on top.
   function reopen() {
-    if (r.isRemote()) { // the parents' phone («En marcha»): its panel, not the routine on top
+    if (r.controlsHere()) { // the parents' phone or zone («En marcha»): its panel, not the routine on top
       r.openPanel(true);
       return;
     }

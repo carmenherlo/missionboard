@@ -9,6 +9,7 @@ import { h } from "../dom.js";
 import { rememberedCode } from "../remembered-device.js";
 import { t } from "../texts.js";
 import { whoList } from "./who.js";
+import { inParents } from "./view.js";
 import { countdownText } from "./words.js";
 
 const EVEN_MIN = 0.5; // as race-view.js: closer than this, neck and neck
@@ -16,6 +17,8 @@ const JUST_STARTED_MIN = 0.5; // launched from here a moment ago: the panel open
 
 export function remote(r) {
   const isRemote = () => Boolean(rememberedCode()) && !r.showing.data.trial;
+  // Its control panel: on that phone, and on any device while in the parents' zone (opened from «En marcha»).
+  const controlsHere = () => isRemote() || (inParents() && !r.showing.data.trial);
 
   function buildRemote() {
     const label = h("span", { class: "remote-bar__label" });
@@ -28,7 +31,7 @@ export function remote(r) {
 
   // On this phone, at its start: the bar, and the panel open if it was just launched.
   function startRemote() {
-    if (!isRemote()) return;
+    if (!controlsHere()) return;
     const { data } = r.showing;
     if (data.manual && r.now() - data.started < JUST_STARTED_MIN) openPanel(true);
   }
@@ -44,12 +47,14 @@ export function remote(r) {
     drawPanel();
   }
 
-  // Its buttons and the tasks' minutes (drawn again at each check, while open).
-  function drawPanel() {
+  // Its buttons and the tasks' minutes (drawn again when something changed, while open;
+  // `fromServer`: maybe another parent, so who is in is asked again too).
+  function drawPanel(fromServer = false) {
     const parts = r.showing?.view.remote;
     if (!parts?.list) return;
     const { data } = r.showing;
     parts.list.draw();
+    if (fromServer) parts.who.load();
     const result = data.race?.result ?? r.showing.race?.result;
     const actions = h("div", { class: "remote-panel__actions" },
       data.paused ? button(t.routine.resume, () => setPaused(false), true) : button(t.routine.pause, () => setPaused(true)),
@@ -83,7 +88,9 @@ export function remote(r) {
   // Each tick: what the bar says (only changed when it changes).
   function renderRemote() {
     const parts = r.showing.view.remote;
-    parts.bar.hidden = !isRemote() || r.showing.big;
+    if (!controlsHere() && !parts.panel.hidden) openPanel(false); // left the parents' zone
+    // Elsewhere than that phone, the bar only while its panel is open.
+    parts.bar.hidden = !controlsHere() || r.showing.big || (!isRemote() && parts.panel.hidden);
     document.body.classList.toggle("has-remote-bar", !parts.bar.hidden); // room for it on top
     if (parts.bar.hidden) return;
     const text = barText();
@@ -112,5 +119,5 @@ export function remote(r) {
   const resultText = (result) =>
     ({ record: t.race.resultRecord, won: t.race.resultWon, slow: t.remote.slow, lost: t.race.resultLost })[result.outcome];
 
-  return { isRemote, buildRemote, startRemote, openPanel, drawPanel, renderRemote, showBig };
+  return { isRemote, controlsHere, buildRemote, startRemote, openPanel, drawPanel, renderRemote, showBig };
 }

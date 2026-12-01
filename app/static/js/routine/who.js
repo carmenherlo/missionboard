@@ -31,5 +31,5 @@ export function whoList(r, parentCode = null) {
       h("span", { class: "row__text" }, kid.name))));
   }
   load();
-  return { element };
+  return { element, load };
 }

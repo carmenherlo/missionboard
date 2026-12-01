@@ -67,7 +67,7 @@ export function view(r) {
     const hidden = r.closed();
     r.renderRemote(); // the parents' phone: its bar instead of the banner
     layer.hidden = hidden || (inParents() && !trial && !r.showing.big);
-    banner.hidden = trial || r.isRemote() || (!hidden && !inParents());
+    banner.hidden = trial || r.isRemote() || !r.showing.view.remote.bar.hidden || (!hidden && !inParents());
     if (banner.dataset.hidden === String(hidden)) return;
     banner.dataset.hidden = String(hidden);
     banner.classList.toggle("routine-banner--clock", hidden);
