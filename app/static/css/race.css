@@ -291,7 +291,10 @@
 .race__count--go:not(:empty) { font-size: calc(var(--race-start-count-size) * 0.3); }
 
 .race__took { margin: 0; font-size: var(--text-xl); font-weight: 700; }
-.race__stars { margin: 0; font-size: 2rem; font-weight: 900; }
+.race__took-time { font-size: var(--race-big-size); font-variant-numeric: tabular-nums; }
+.race__stars { display: flex; align-items: center; gap: var(--space-1); margin: 0; font-size: 2rem; font-weight: 900; }
+.race__star .icon { width: var(--race-tally-star-size); height: var(--race-tally-star-size); fill: var(--race-tank-fuel); stroke: var(--race-tank-fuel); }
+.race__result-title--record { color: var(--race-tank-fuel); }
 
 /* ---------- «± Tiempo» ---------- */
 

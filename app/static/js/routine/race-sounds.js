@@ -114,4 +114,9 @@ export const raceSounds = {
       [1047, 1319, 1568, 2093].forEach((freq) => note(n, now + 0.75, freq, 0.8, "triangle", 0.14));
     });
   },
+
+  // The result's time running up (effects/race-tally.js): a tick each step; a "tock" at the end.
+  tally(last = false) {
+    playEffect((n, now) => note(n, now, last ? 1568 : 2400, last ? 0.25 : 0.03, last ? "triangle" : "square", last ? 0.3 : 0.06));
+  },
 };

@@ -7,6 +7,8 @@ import { say } from "../components/speech.js";
 import { reducedMotion } from "../effects/motion.js";
 import { h } from "../dom.js";
 import { raceParty } from "../effects/race-party.js";
+import { raceTally } from "../effects/race-tally.js";
+import { icon } from "../icons.js";
 import { t } from "../texts.js";
 import { alienToday } from "./race-alien.js";
 import { silverMoon } from "./race-view.js";
@@ -26,11 +28,15 @@ export function resultCard(result, data, { flag = false, landed = false } = {}) 
   const planned = countdownText(result.planned_seconds);
   return [
     flag ? h("p", { class: "race__landed" }, t.race.flag) : landed ? h("p", { class: "race__landed" }, silverMoon(), t.race.landed) : "",
-    h("h2", { class: "race__result-title" }, titleOf(result)),
+    h("h2", { class: `race__result-title${result.outcome === "record" ? " race__result-title--record" : ""}` }, titleOf(result)),
     h("ul", { class: "race__champions" }, data.people.map((p) => h("li", { class: "routine__champion", style: `--child-color: ${p.colors.color}` },
       avatar(p.child, { size: "lg", fx: won ? "shine" : null }), h("span", {}, p.child.name)))),
-    result.took_seconds != null && h("p", { class: "race__took" }, t.race.took(countdownText(result.took_seconds), planned)),
-    result.stars ? h("p", { class: "race__stars" }, t.race.stars(result.stars, data.people.length)) : "",
+    result.took_seconds != null && h("p", { class: "race__took" },
+      h("b", { class: "race__took-time", "data-seconds": String(result.took_seconds) }, countdownText(result.took_seconds)),
+      t.race.planned(planned)),
+    result.stars ? h("p", { class: "race__stars" },
+      Array.from({ length: result.stars }, () => h("span", { class: "race__star" }, icon("star"))),
+      h("span", {}, t.race.starsEach(result.stars, data.people.length))) : "",
     waitsForJudges(result, data) ? h("p", { class: "hint" }, t.race.waiting) : "",
   ];
 }
@@ -56,7 +62,8 @@ export function celebrate(layer, result, data, { music, landed = false }) {
     else music.fanfare(); // the end's melody (race-music.js)
   }
   const partyTitle = won ? title : result.outcome === "slow" ? t.race.almost : title;
+  const tally = raceTally(layer); // the card, counted once the party is over
   return raceParty(layer, {
     people: data.people, won, title: partyTitle, alienSays: won ? "" : t.race.alienLaughs, alienLine: won ? alienToday() : null,
-  });
+  }).then(tally.run);
 }

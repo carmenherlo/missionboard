@@ -287,6 +287,7 @@
   --race-lobby-ring: 5px; /* each face waiting to join (race-lobby.css) */
   --race-lobby-rocket: 40px; /* under a face that joined */
   --race-lobby-alien: 96px; /* peeking in, with its taunt */
+  --race-tally-star-size: 40px; /* the result's stars (race.css) */
   --race-flame-size: 84px; /* the rockets lit in "3, 2, 1" (race-effects.css) */
   --race-calm: #9fd8ff; /* a pit stop and the landing (carrera-divertida.html) */
   --race-done-pic: 64px; /* «¡Hecho!»'s card: the task's picture and its tick (race.css) */

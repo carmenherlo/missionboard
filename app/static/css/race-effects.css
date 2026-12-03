@@ -70,13 +70,24 @@
   100% { box-shadow: 0 0 0 0 transparent; }
 }
 
+/* The result counted (race-tally.js): each star drops in, spinning; a new record blinks. */
+.race__star { display: inline-block; }
+.race__star--waiting { visibility: hidden; }
+.race__star:not(.race__star--waiting) { animation: race-star-in var(--race-count-pop) cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@keyframes race-star-in { from { scale: 2.5; rotate: -180deg; opacity: 0; } }
+@keyframes race-record { 50% { opacity: 0.35; } }
+
 /* The result comes in with a jump. */
 .race__result:not([hidden]) .race__result-title { animation: race-count-a var(--race-count-pop) cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.race__result:not([hidden]) .race__result-title--record {
+  animation: race-count-a var(--race-count-pop) cubic-bezier(0.2, 1.6, 0.4, 1) both,
+    race-record var(--race-record-blink) steps(2, jump-none) var(--race-count-pop) infinite;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .race__count, .race__big, .race__space--passed, .race__result-title,
   .race-lobby__title, .race-lobby__kid .avatar, .race__racer,
-  .race-lobby__rocket, .race-lobby__alien img, .race-lobby__says {
+  .race-lobby__rocket, .race-lobby__alien img, .race-lobby__says, .race__star {
     animation: none !important;
   }
   .race__racer::after { display: none; }

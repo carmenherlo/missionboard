@@ -160,6 +160,9 @@
   --race-lobby-bob: 1.8s; /* a face waiting to join */
   --race-lobby-jump: 700ms; /* a face joins: it jumps, its rocket comes up */
   --race-lobby-peek: 800ms; /* the alien peeks in */
+  --race-tally-count: 1200ms; /* the result's time runs up (race-tally.js) */
+  --race-tally-star: 400ms; /* then each star drops in */
+  --race-record-blink: 900ms; /* «¡NUEVO RÉCORD!» blinks */
   --race-rumble: 110ms; /* "3, 2, 1": the rockets shake */
   --race-flame: 160ms;
   --race-blast: 700ms; /* "¡YA!": off they go */
