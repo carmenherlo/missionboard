@@ -41,6 +41,7 @@ export function raceLobby(check) {
 
   function hide() {
     if (!shown) return;
+    shown.screen.close();
     shown.layer.remove();
     shown.bar.remove();
     document.body.classList.remove("has-remote-bar");
@@ -80,6 +81,8 @@ export function raceLobby(check) {
     shown.layer.hidden = here;
     shown.bar.hidden = !here;
     document.body.classList.toggle("has-remote-bar", here);
+    if (here) shown.screen.close(); // its music, only on the tablet's screen
+    else shown.screen.open();
     if (!here && !shown.heard) { // the tablet: said once
       shown.heard = true;
       sounds.ding();
@@ -89,8 +92,7 @@ export function raceLobby(check) {
 
   async function join(kid) {
     const ids = shown.data.lobby.kids.filter((k) => (k.id === kid.id ? !k.chosen : k.chosen)).map((k) => k.id);
-    kid.chosen = !kid.chosen; // at once here; the server says the same next
-    say(kid.chosen ? t.lobby.ready(kid.name) : t.lobby.out(kid.name));
+    kid.chosen = !kid.chosen; // at once here; the server says the same next (heard and said in race-lobby-view.js)
     draw();
     await api("PUT", url("/kids"), { json: { kids: ids } }).catch(() => {});
     check();

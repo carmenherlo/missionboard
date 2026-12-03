@@ -252,6 +252,10 @@ export const t = {
     joined: "Apuntados:",
     nobody: "nadie todavía",
     said: (name) => ["¡Super carrera!", `${name}.`, "¿Quién corre?"],
+    allReady: "¡Todos listos!",
+    // The alien peeks in, one of these, by turns (race-lobby-view.js).
+    taunts: ["¿Otra vez vosotros? ¡Hoy gano yo!", "¡Soy el más rápido de la galaxia!", "¡Os voy a dejar atrás!",
+      "¡Bip, bip! ¡Preparaos para perder!", "¿Carrera? ¡Ja! Esta es mía."],
   },
   race: {
     title: (name) => `¡Carrera de ${name.toLowerCase()}!`,

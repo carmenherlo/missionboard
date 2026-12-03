@@ -158,6 +158,8 @@
   --race-count-pop: 450ms;
   --race-lobby-in: 900ms; /* «¡Super carrera!» comes in */
   --race-lobby-bob: 1.8s; /* a face waiting to join */
+  --race-lobby-jump: 700ms; /* a face joins: it jumps, its rocket comes up */
+  --race-lobby-peek: 800ms; /* the alien peeks in */
   --race-rumble: 110ms; /* "3, 2, 1": the rockets shake */
   --race-flame: 160ms;
   --race-blast: 700ms; /* "¡YA!": off they go */

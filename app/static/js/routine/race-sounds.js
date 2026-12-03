@@ -93,4 +93,25 @@ export const raceSounds = {
       note(n, now, 95, 1, "sine", 1, 35);
     });
   },
+
+  // «¡Super carrera!» (race-lobby-view.js): a child joins, "¡pling!", higher with each one in;
+  // a child leaves, "bloop", down; everyone in, up a chord.
+  join(count = 1) {
+    const up = 2 ** (Math.min(count - 1, 7) * 2 / 12);
+    playEffect((n, now) => {
+      note(n, now, 988 * up, 0.12, "square", 0.12);
+      note(n, now + 0.08, 1480 * up, 0.3, "sine", 0.3);
+    });
+  },
+
+  leave() {
+    playEffect((n, now) => note(n, now, 700, 0.3, "sine", 0.3, 220));
+  },
+
+  allReady() {
+    playEffect((n, now) => {
+      [523, 659, 784, 1047].forEach((freq, i) => note(n, now + 0.35 + i * 0.09, freq, 0.14, "square", 0.12));
+      [1047, 1319, 1568, 2093].forEach((freq) => note(n, now + 0.75, freq, 0.8, "triangle", 0.14));
+    });
+  },
 };

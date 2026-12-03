@@ -29,6 +29,14 @@ const TUNES = {
     bass: [43, null, 50, null, 43, null, 50, null, 45, null, 52, null, 47, null, 50, null],
     leadWave: "triangle", leadVolume: 0.2, bassVolume: 0.28,
   },
+  // «¡Super carrera!» (race-lobby-view.js): "choose your player", bouncy, waiting for them.
+  lobby: {
+    step: 0.17,
+    lead: [72, null, 76, 79, 84, null, 79, 76, 74, null, 77, 81, 79, null, 74, 71,
+      72, null, 76, 79, 84, null, 88, 86, 84, 81, 79, 77, 76, null, 72, null],
+    bass: [48, 55, 48, 55, 53, 60, 53, 60, 55, 62, 55, 62, 43, 50, 47, 50],
+    leadWave: "square", leadVolume: 0.1, bassVolume: 0.26,
+  },
   calm: {
     step: 0.5,
     lead: [60, 64, 67, 72, 67, 64, 57, 60, 64, 69, 64, 60, 53, 57, 60, 65, 60, 57, 55, 59, 62, 67, 62, 59],

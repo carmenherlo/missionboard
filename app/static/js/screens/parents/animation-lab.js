@@ -60,11 +60,10 @@ const GO_SHOWN_MS = 1500;
 // The start as on the tablet: the children join (here only), then the countdown and off they go.
 function playStart(name, people) {
   let timer = null;
-  const close = () => { clearInterval(timer); stage.remove(); };
+  const close = () => { clearInterval(timer); screen.close(); stage.remove(); };
   const kids = people.map((p) => ({ ...p.child, colors: p.colors, chosen: false, done: false }));
   const join = (kid) => {
-    kid.chosen = !kid.chosen;
-    say(kid.chosen ? t.lobby.ready(kid.name) : t.lobby.out(kid.name));
+    kid.chosen = !kid.chosen; // heard and said in race-lobby-view.js
     if (kids.every((k) => k.chosen)) countDown();
     else screen.draw(kids);
   };
@@ -74,8 +73,10 @@ function playStart(name, people) {
   document.body.append(stage);
   sounds.ding();
   say(t.lobby.said(name));
+  screen.open();
 
   function countDown() {
+    screen.close();
     const running = people.filter((p) => kids.find((k) => k.id === p.child.id).chosen);
     const start = startScreen({ name, people: running });
     start.hidden = false;

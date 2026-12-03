@@ -52,7 +52,35 @@
 .race-lobby__kid:disabled { cursor: default; opacity: 0.35; }
 .race-lobby__kid small { color: var(--race-even); }
 
+/* Joined: their rocket, under the name. */
+.race-lobby__kid { display: grid; justify-items: center; }
+.race-lobby__rocket { width: var(--race-lobby-rocket); height: var(--race-lobby-rocket); }
+
 .race-lobby__go[hidden] { display: none; }
+
+/* The alien, peeking in from the bottom corner with its taunt (race-lobby-view.js). */
+.race-lobby__alien {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  display: flex;
+  align-items: flex-end;
+  flex-direction: row-reverse;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+.race-lobby:not([data-alien]) .race-lobby__alien { display: none; }
+.race-lobby__alien img { width: var(--race-lobby-alien); height: var(--race-lobby-alien); }
+.race-lobby__says {
+  max-width: 16em;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--race-text);
+  color: var(--race-on-gap);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  text-align: left;
+}
 
 /* The parents' code, to call it off: over the rest. */
 .race-lobby__code:not(:empty) {

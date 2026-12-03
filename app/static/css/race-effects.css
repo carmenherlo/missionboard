@@ -21,6 +21,23 @@
 @keyframes race-lobby-bob { 50% { translate: 0 calc(var(--race-lobby-ring) * -2); } }
 .race-lobby__kid--in .avatar { animation: race-count-a var(--race-count-pop) cubic-bezier(0.2, 1.6, 0.4, 1) both; }
 
+/* Who just joined jumps, shining in their colour; their rocket comes up from below. */
+.race-lobby__kid--new .avatar { animation: race-lobby-jump var(--race-lobby-jump) cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+@keyframes race-lobby-jump {
+  0% { scale: 0.8; box-shadow: 0 0 0 0 var(--child-color); }
+  40% { scale: 1.25; translate: 0 calc(var(--race-lobby-ring) * -6); box-shadow: 0 0 0 calc(var(--race-lobby-ring) * 3) var(--child-color); }
+  100% { scale: 1; translate: 0 0; box-shadow: 0 0 0 0 transparent; }
+}
+.race-lobby__kid--new .race-lobby__rocket { animation: race-lobby-rocket var(--race-lobby-jump) cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@keyframes race-lobby-rocket { from { translate: 0 calc(var(--race-lobby-rocket) * 2); opacity: 0; } }
+
+/* The alien peeks in from the corner, wobbling, and its taunt pops out. */
+.race-lobby[data-alien] .race-lobby__alien img { animation: race-lobby-peek var(--race-lobby-peek) cubic-bezier(0.2, 1.4, 0.4, 1) both,
+  race-lobby-wobble var(--race-lobby-bob) ease-in-out var(--race-lobby-peek) infinite; }
+@keyframes race-lobby-peek { from { translate: 120% 60%; rotate: 40deg; } }
+@keyframes race-lobby-wobble { 50% { rotate: -8deg; } }
+.race-lobby[data-alien] .race-lobby__says { animation: race-count-a var(--race-count-pop) cubic-bezier(0.2, 1.6, 0.4, 1) var(--race-lobby-peek) both; }
+
 /* "3, 2, 1": the rockets shake with their engines lit; "¡YA!": off they go, up. */
 .race__start--counting .race__racer:not(.race__racer--ghost) { position: relative; animation: race-rumble var(--race-rumble) linear infinite; }
 @keyframes race-rumble { 25% { translate: -2px 1px; } 75% { translate: 2px -1px; } }
@@ -58,7 +75,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .race__count, .race__big, .race__space--passed, .race__result-title,
-  .race-lobby__title, .race-lobby__kid .avatar, .race__racer {
+  .race-lobby__title, .race-lobby__kid .avatar, .race__racer,
+  .race-lobby__rocket, .race-lobby__alien img, .race-lobby__says {
     animation: none !important;
   }
   .race__racer::after { display: none; }
