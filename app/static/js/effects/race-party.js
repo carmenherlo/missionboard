@@ -19,6 +19,8 @@ const COLORS = 6; // --confetti-1…6 (tokens-effects.css)
 const SKY_STARS = 80;
 const CHUTE_AFTER_MS = 500; // gone, a moment; then down with its parachute
 const QUIET_CHECK_MS = 200; // the result still being said: it waits
+const QUIET_WAIT_MS = 6000; // but not longer than this: then it says it all the same
+const LINE_MAX_MS = 20000; // the party waits for the alien's line, but not forever
 const BANGERS = 40; // the traca, faster and faster
 const SPARKS = 16; // each ring of a firework
 const LOST_MS = 5000;
@@ -73,17 +75,24 @@ export function raceParty(container, { people, won, title, alienSays = "", alien
     later(podiumMs, () => { clearInterval(confetti); party.dataset.phase = "rise"; });
     later(podiumMs + riseMs, () => {
       const thrown = throwOff(party, alien, later, every, alienLine);
-      later(thrown, () => moonParty(party, later, every, finish));
+      // The party does not end before the alien has said its line (a slow voice: it waited).
+      const ending = () => Promise.race([thrown.said, wait(LINE_MAX_MS)]).then(finish);
+      later(thrown.ms, () => moonParty(party, later, every, ending));
     });
   });
 }
 
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 // The alien's moment (race-party-alien-effects.css): in, kicked off, dizzy, off; returns how long
-// that lasts. Then, while the Moon's party, down with its parachute.
+// that lasts (`ms`). Then, while the Moon's party, down with its parachute, saying its line
+// (`said`: resolves once it has, or at once without one).
 function throwOff(party, alien, later, every, line) {
   const lengths = Object.fromEntries(ALIEN_STEPS.map(([step, fallback]) => [step, tokenMs(`--party-alien-${step}`, fallback)]));
   const at = { in: 0, kick: lengths.in, dizzy: lengths.in + lengths.kick, off: lengths.in + lengths.kick + lengths.dizzy };
   const step = (name) => { party.dataset.alien = name; };
+  let lineSaid;
+  const said = line ? new Promise((resolve) => { lineSaid = resolve; }) : Promise.resolve();
   step("in");
   raceSounds.alien(true);
   later(at.kick, () => step("kick"));
@@ -107,16 +116,24 @@ function throwOff(party, alien, later, every, line) {
         step("chute");
         line?.then(({ says, voice }) => {
           if (!party.isConnected) return; // tapped away meanwhile
+          const since = Date.now();
           const waiting = every(QUIET_CHECK_MS, () => {
-            if (speaking()) return;
+            if (speaking() && Date.now() - since < QUIET_WAIT_MS) return;
             clearInterval(waiting);
             say(says, voice);
+            later(QUIET_CHECK_MS, () => { // then, until it has said it
+              const talking = every(QUIET_CHECK_MS, () => {
+                if (speaking()) return;
+                clearInterval(talking);
+                lineSaid();
+              });
+            });
           });
         });
       });
     });
   });
-  return at.off + lengths.off;
+  return { ms: at.off + lengths.off, said };
 }
 
 // Where the middle of `node` is, in the party (for its trail and its twinkle).
