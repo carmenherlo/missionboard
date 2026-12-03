@@ -26,6 +26,7 @@
 /* ---------- the race, on top ---------- */
 
 .race__space {
+  position: relative; /* its banner, over it */
   padding: var(--space-3) var(--space-4) var(--space-2);
   border-radius: var(--radius-lg);
   background: linear-gradient(var(--race-space-top), var(--race-space-bottom));
@@ -291,6 +292,23 @@
 .race__count--go:not(:empty) { font-size: calc(var(--race-start-count-size) * 0.3); }
 
 .race__took { margin: 0; font-size: var(--text-xl); font-weight: 700; }
+/* «¡TURBO!», «¡ADELANTAMIENTO!» (race-view.js): a game's big sign over the race, a moment. */
+.race__banner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--race-tank-fuel);
+  font-size: calc(var(--race-big-size) * 1.8);
+  font-weight: 900;
+  font-style: italic;
+  text-align: center;
+  text-shadow: 0 0 var(--space-3) var(--race-space-bottom), 0 var(--race-done-border) 0 var(--race-on-gap);
+  pointer-events: none;
+}
+.race__banner[hidden] { display: none; }
+
 .race__took-time { font-size: var(--race-big-size); font-variant-numeric: tabular-nums; }
 .race__stars { display: flex; align-items: center; gap: var(--space-1); margin: 0; font-size: 2rem; font-weight: 900; }
 .race__star .icon { width: var(--race-tally-star-size); height: var(--race-tally-star-size); fill: var(--race-tank-fuel); stroke: var(--race-tank-fuel); }

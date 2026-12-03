@@ -58,6 +58,22 @@
 .race__start--go .race__racer:not(.race__racer--ghost) { animation: race-blast var(--race-blast) cubic-bezier(0.5, 0, 0.9, 0.4) both; }
 @keyframes race-blast { to { translate: 0 -110vh; } }
 
+/* «¡TURBO!»… slams in, tilted, and fades away (two names, so a new one starts again). */
+.race__banner[data-beat="0"] { animation: race-banner-a var(--race-banner) cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.race__banner[data-beat="1"] { animation: race-banner-b var(--race-banner) cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes race-banner-a {
+  0% { scale: 3; rotate: -12deg; opacity: 0; }
+  20% { scale: 1; rotate: -6deg; opacity: 1; }
+  80% { scale: 1.08; rotate: -6deg; opacity: 1; }
+  100% { scale: 1.3; rotate: -6deg; opacity: 0; }
+}
+@keyframes race-banner-b {
+  0% { scale: 3; rotate: -12deg; opacity: 0; }
+  20% { scale: 1; rotate: -6deg; opacity: 1; }
+  80% { scale: 1.08; rotate: -6deg; opacity: 1; }
+  100% { scale: 1.3; rotate: -6deg; opacity: 0; }
+}
+
 /* Winning: the big words beat gently. */
 .race__big[data-side="ahead"] { animation: race-beat var(--race-beat) ease-in-out infinite; }
 @keyframes race-beat { 50% { scale: 1.06; } }
@@ -87,7 +103,7 @@
 @media (prefers-reduced-motion: reduce) {
   .race__count, .race__big, .race__space--passed, .race__result-title,
   .race-lobby__title, .race-lobby__kid .avatar, .race__racer,
-  .race-lobby__rocket, .race-lobby__alien img, .race-lobby__says, .race__star {
+  .race-lobby__rocket, .race-lobby__alien img, .race-lobby__says, .race__star, .race__banner {
     animation: none !important;
   }
   .race__racer::after { display: none; }

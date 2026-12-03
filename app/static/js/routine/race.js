@@ -247,7 +247,7 @@ export function race(r) {
     const share = data().race.ghost / data().race.minutes;
     if (leg.careful || state.flagged || time - state.from >= leg.part.minutes * share || turbos().has(leg.part.id)) return;
     state.turbos.add(leg.part.id);
-    setTimeout(() => raceSounds.turbo(), 1400); // after the fanfare
+    setTimeout(() => { raceSounds.turbo(); r.flashBanner(t.race.turboBanner); }, 1400); // after the fanfare
     setTimeout(() => raceSounds.ouch(), 2200);
     say([t.race.turboSaid, ...tip("turbo")]);
   }

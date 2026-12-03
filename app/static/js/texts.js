@@ -286,6 +286,8 @@ export const t = {
     finalSaid: "¡Recta final!",
     turboSaid: "¡Turbo!",
     overtakeSaid: "¡Adelantamiento!",
+    turboBanner: "¡TURBO!",
+    overtakeBanner: "¡ADELANTAMIENTO!",
     overtakenSaid: "¡Cuidado, el marcianito os adelanta!",
     landed: "¡Aterrizaje perfecto!",
     landedSaid: "¡Aterrizaje perfecto!",

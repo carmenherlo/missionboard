@@ -18,6 +18,7 @@ const EVEN_MIN = 0.5;
 export const silverMoon = () => h("span", { class: "silver-moon", "aria-hidden": "true" });
 const GO_SHOWN_S = 1.2; // "¡YA!" stays on screen this long
 const PASSED_MS = 1600; // the race shines this long when they overtake the ghost
+const BANNER_MS = 1800; // «¡TURBO!», «¡ADELANTAMIENTO!»: on screen this long
 export function raceView(r) {
   // The race's pieces, once; each tick only changes them.
   function buildRace() {
@@ -31,12 +32,13 @@ export function raceView(r) {
     const tank = h("div", { class: "race__tank", hidden: true }); // «con cuidado»: the tank filling
     const start = startScreen(data, record);
     const result = h("div", { class: "race__result", hidden: true });
+    const banner = h("p", { class: "race__banner", hidden: true, "aria-hidden": "true" });
     view.race.replaceChildren(
-      h("div", { class: "race__space" }, big, road),
+      h("div", { class: "race__space" }, big, road, banner),
       h("div", { class: "race__bottom" }, h("div", { class: "race__part" }, what, until, tank, hints)),
       start, result);
     view.layer.classList.add("routine-layer--race");
-    view.raceParts = { big, road, what, hints, until, tank, start, result };
+    view.raceParts = { big, road, what, hints, until, tank, start, result, banner };
     // A planet tapped: what that task is and its hints (for whoever got lost). On
     // pointerdown: the road is drawn again every tick, a click could miss it.
     road.addEventListener("pointerdown", (event) => {
@@ -158,12 +160,25 @@ export function raceView(r) {
     h("span", { class: "race-kid__label" }, label)];
   }
 
-  // They overtook the ghost: the race shines a moment (race-effects.css).
+  // They overtook the ghost: the race shines a moment (race-effects.css), «¡ADELANTAMIENTO!».
   function flashPassed() {
     const space = r.showing.view.race.querySelector(".race__space");
     space.classList.add("race__space--passed");
     setTimeout(() => space.classList.remove("race__space--passed"), PASSED_MS);
+    flashBanner(t.race.overtakeBanner);
   }
 
-  return { buildRace, renderRace, renderRacers, flashPassed };
+  // A game's big sign over the race, a moment (carrera-videojuego.html): «¡TURBO!»…
+  let bannerTimer = null;
+  function flashBanner(text) {
+    const banner = r.showing?.view.raceParts?.banner;
+    if (!banner) return;
+    clearTimeout(bannerTimer);
+    banner.textContent = text;
+    banner.hidden = false;
+    banner.dataset.beat = banner.dataset.beat === "0" ? "1" : "0"; // its jump again
+    bannerTimer = setTimeout(() => { banner.hidden = true; }, BANNER_MS);
+  }
+
+  return { buildRace, renderRace, renderRacers, flashPassed, flashBanner };
 }
