@@ -15,6 +15,7 @@ from app.events.service import EventLog
 from app.images.libraries import ImageLibraries
 from app.settings.repository import (
     ALIEN_SAYS,
+    ALIEN_WINS,
     AlienLook,
     HomeLook,
     Notify,
@@ -182,10 +183,13 @@ def home_look(store: ConfigStore = Depends(get_config_store), clock: Clock = Dep
 def alien_today(store: ConfigStore = Depends(get_config_store), clock: Clock = Depends(get_clock)):
     """The race's alien today (frases-marcianito.html): its sentence and its voice."""
     alien = SettingsRepository(store).settings().alien
-    today = alien.today(app_day(clock.now()))
+    day = app_day(clock.now())
+    today, wins_today = alien.today(day), alien.today(day, alien.wins)
     return {
         "says": ALIEN_SAYS if today is None else alien.says[today],
         "today": today,
+        "wins": ALIEN_WINS if wins_today is None else alien.wins[wins_today],
+        "wins_today": wins_today,
         "pitch": alien.pitch,
         "robot": alien.robot,
     }

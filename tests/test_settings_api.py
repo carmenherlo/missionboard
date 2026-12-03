@@ -155,7 +155,14 @@ def test_how_the_route_looks_changed_in_ajustes_and_sent_with_the_childs_day(cli
 
 def test_the_aliens_sentence_of_the_day_in_turns_and_its_voice(client, clock, data_dir):
     got = client.get("/api/home/alien").json()  # the tablet, at the race's end: no parent code
-    assert got == {"says": "¡Mañana os pillo!", "today": 0, "pitch": "high", "robot": "little"}
+    assert got == {
+        "says": "¡Mañana os pillo!",
+        "today": 0,
+        "wins": "¡Ji, ji, ji! ¡Hoy gano yo!",
+        "wins_today": 0,
+        "pitch": "high",
+        "robot": "little",
+    }
     alien = {"says": [" ¡Uno! ", "¡Dos!", "¡Tres!"], "pitch": "higher", "robot": "much"}
     assert patch(client, alien=alien).status_code == 200
     assert yaml.safe_load(config_path(data_dir).read_text())["settings"]["alien"]["says"] == [
@@ -179,6 +186,22 @@ def test_without_sentences_the_alien_says_the_apps(client):
     assert client.get("/api/home/alien").json() == {
         "says": "¡Mañana os pillo!",
         "today": None,
+        "wins": "¡Ji, ji, ji! ¡Hoy gano yo!",
+        "wins_today": 0,
         "pitch": "normal",
         "robot": "none",
     }
+
+
+def test_when_it_wins_the_alien_says_its_own_sentence_of_the_day(client, clock, data_dir):
+    alien = {"says": ["¡Mañana!"], "wins": ["¡Gané!", "¡Otra vez yo!"], "pitch": "high", "robot": "little"}
+    assert patch(client, alien=alien).status_code == 200
+    assert yaml.safe_load(config_path(data_dir).read_text())["settings"]["alien"]["wins"] == ["¡Gané!", "¡Otra vez yo!"]
+    said = []
+    for _ in range(2):
+        said.append(client.get("/api/home/alien").json()["wins"])
+        clock.moment += timedelta(days=1)
+    assert sorted(said) == ["¡Gané!", "¡Otra vez yo!"]
+    assert patch(client, alien={**alien, "wins": []}).status_code == 200
+    got = client.get("/api/home/alien").json()
+    assert (got["wins"], got["wins_today"]) == ("¡Ji, ji, ji! ¡Hoy gano yo!", None)

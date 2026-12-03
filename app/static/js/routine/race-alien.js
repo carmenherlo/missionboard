@@ -8,7 +8,7 @@ const RING = { none: 0, little: 50, much: 80 }; // a robot's buzz, in Hz (robot-
 
 export const alienVoice = ({ pitch, robot }) => ({ pitch: PITCH[pitch] ?? 1, ring: RING[robot] ?? 0 });
 
-// { says, voice }: today's sentence; without the server, the app's own.
+// { says, wins, voice }: today's sentences (beaten, winning); without the server, the app's own.
 export const alienToday = () => api("GET", "api/home/alien")
-  .then((alien) => ({ says: alien.says, voice: alienVoice(alien) }))
-  .catch(() => ({ says: t.race.alienFlees, voice: alienVoice({ pitch: "high", robot: "little" }) }));
+  .then((alien) => ({ says: alien.says, wins: alien.wins, voice: alienVoice(alien) }))
+  .catch(() => ({ says: t.race.alienFlees, wins: t.race.alienWins, voice: alienVoice({ pitch: "high", robot: "little" }) }));

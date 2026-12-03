@@ -150,22 +150,26 @@ class StreakWeek(BaseModel):
 
 
 ALIEN_SAYS = "¡Mañana os pillo!"
+ALIEN_WINS = "¡Ji, ji, ji! ¡Hoy gano yo!"
 Saying = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
 
 
 class AlienLook(BaseModel):
     """The race's alien (frases-marcianito.html, 01/12): what it says when the team beats it,
-    one sentence a day, in turns; and its voice: how high, and how much of a robot's buzz."""
+    and when it wins (carrera-videojuego.html, 03/12), one sentence a day of each, in turns; and
+    its voice: how high, and how much of a robot's buzz."""
 
     model_config = ConfigDict(extra="ignore", frozen=True)
 
     says: tuple[Saying, ...] = (ALIEN_SAYS,)
+    wins: tuple[Saying, ...] = (ALIEN_WINS,)
     pitch: Literal["normal", "high", "higher"] = "high"
     robot: Literal["none", "little", "much"] = "little"
 
-    def today(self, day: date) -> int | None:
-        """Which sentence it says on `day` (none left: the app's own)."""
-        return day.toordinal() % len(self.says) if self.says else None
+    def today(self, day: date, lines: tuple[str, ...] | None = None) -> int | None:
+        """Which sentence of `lines` (the team won: `says`) it says on `day` (none left: the app's own)."""
+        lines = self.says if lines is None else lines
+        return day.toordinal() % len(lines) if lines else None
 
 
 class Settings(BaseModel):

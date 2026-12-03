@@ -33,7 +33,8 @@ const place = (node, vars) => { for (const [key, value] of Object.entries(vars))
 
 // `container`: where it goes over (the routine's layer); `people`: the children who ran it.
 // Resolves once it is over.
-// `alienSays`: its laugh when it wins; `alienLine`: won, what it says and how (race-alien.js, a promise).
+// `alienSays`: its laugh when it wins, on its bubble; `alienLine`: what it says aloud and how,
+// won or lost (race-alien.js, a promise; lost, on its bubble too).
 export function raceParty(container, { people, won, title, alienSays = "", alienLine = null }) {
   if (reducedMotion()) return Promise.resolve();
   const timers = [];
@@ -42,11 +43,12 @@ export function raceParty(container, { people, won, title, alienSays = "", alien
 
   const moon = h("div", { class: "party__moon" }, ...Array.from({ length: 5 }, () => h("span", { class: "party__crater" })));
   const team = h("div", { class: "party__team" }, people.map((p) => avatar(p.child, { size: "lg" })));
+  const bubble = h("span", { class: "party__say" }, alienSays);
   const alien = h("div", { class: "party__alien" },
     h("span", { class: "party__chute" }), // its parachute, only at the end
     h("div", { class: "party__alien-body" }, h("img", { src: `${FLUENT}/alien-monster.svg`, alt: "" }),
       h("span", { class: "party__dizzy" }, h("span"), h("span"), h("span"))),
-    h("span", { class: "party__say" }, alienSays));
+    bubble);
   const party = h("div", { class: `party${won ? "" : " party--lost"}`, "aria-hidden": "true" },
     ...stars(), moon, won ? h("div", { class: "party__podium" }, "1º") : "", team, alien, h("p", { class: "party__title" }, title));
   container.append(party);
@@ -65,7 +67,9 @@ export function raceParty(container, { people, won, title, alienSays = "", alien
     if (!won) {
       party.dataset.phase = "lost";
       later(800, () => raceSounds.giggle());
-      later(LOST_MS, finish);
+      let said = Promise.resolve();
+      later(800, () => { said = speakLine(party, alienLine, every, later, (says) => { bubble.textContent = says; }); });
+      later(LOST_MS, () => Promise.race([said, wait(LINE_MAX_MS)]).then(finish));
       return;
     }
     const podiumMs = tokenMs("--party-podium", 2000);
@@ -76,7 +80,7 @@ export function raceParty(container, { people, won, title, alienSays = "", alien
     later(podiumMs + riseMs, () => {
       const thrown = throwOff(party, alien, later, every, alienLine);
       // The party does not end before the alien has said its line (a slow voice: it waited).
-      const ending = () => Promise.race([thrown.said, wait(LINE_MAX_MS)]).then(finish);
+      const ending = () => Promise.race([thrown.said(), wait(LINE_MAX_MS)]).then(finish);
       later(thrown.ms, () => moonParty(party, later, every, ending));
     });
   });
@@ -91,8 +95,7 @@ function throwOff(party, alien, later, every, line) {
   const lengths = Object.fromEntries(ALIEN_STEPS.map(([step, fallback]) => [step, tokenMs(`--party-alien-${step}`, fallback)]));
   const at = { in: 0, kick: lengths.in, dizzy: lengths.in + lengths.kick, off: lengths.in + lengths.kick + lengths.dizzy };
   const step = (name) => { party.dataset.alien = name; };
-  let lineSaid;
-  const said = line ? new Promise((resolve) => { lineSaid = resolve; }) : Promise.resolve();
+  let said = Promise.resolve();
   step("in");
   raceSounds.alien(true);
   later(at.kick, () => step("kick"));
@@ -114,26 +117,34 @@ function throwOff(party, alien, later, every, line) {
       raceSounds.pop(0.4);
       later(CHUTE_AFTER_MS, () => {
         step("chute");
-        line?.then(({ says, voice }) => {
-          if (!party.isConnected) return; // tapped away meanwhile
-          const since = Date.now();
-          const waiting = every(QUIET_CHECK_MS, () => {
-            if (speaking() && Date.now() - since < QUIET_WAIT_MS) return;
-            clearInterval(waiting);
-            say(says, voice);
-            later(QUIET_CHECK_MS, () => { // then, until it has said it
-              const talking = every(QUIET_CHECK_MS, () => {
-                if (speaking()) return;
-                clearInterval(talking);
-                lineSaid();
-              });
-            });
-          });
-        });
+        said = speakLine(party, line, every, later);
       });
     });
   });
-  return { ms: at.off + lengths.off, said };
+  return { ms: at.off + lengths.off, said: () => said };
+}
+
+// The alien's line, aloud in its voice once the result has been said (or it waited enough);
+// `shown(says)` first. Resolves once it has said it (at once without one, or tapped away).
+function speakLine(party, line, every, later, shown = () => {}) {
+  if (!line) return Promise.resolve();
+  return new Promise((resolve) => line.then(({ says, voice }) => {
+    if (!party.isConnected) return resolve(); // tapped away meanwhile
+    shown(says);
+    const since = Date.now();
+    const waiting = every(QUIET_CHECK_MS, () => {
+      if (speaking() && Date.now() - since < QUIET_WAIT_MS) return;
+      clearInterval(waiting);
+      say(says, voice);
+      later(QUIET_CHECK_MS, () => { // then, until it has said it
+        const talking = every(QUIET_CHECK_MS, () => {
+          if (speaking()) return;
+          clearInterval(talking);
+          resolve();
+        });
+      });
+    });
+  }));
 }
 
 // Where the middle of `node` is, in the party (for its trail and its twinkle).

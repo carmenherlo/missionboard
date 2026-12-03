@@ -64,6 +64,7 @@ export function celebrate(layer, result, data, { music, landed = false }) {
   const partyTitle = won ? title : result.outcome === "slow" ? t.race.almost : title;
   const tally = raceTally(layer); // the card, counted once the party is over
   return raceParty(layer, {
-    people: data.people, won, title: partyTitle, alienSays: won ? "" : t.race.alienLaughs, alienLine: won ? alienToday() : null,
+    people: data.people, won, title: partyTitle, alienSays: won ? "" : t.race.alienLaughs,
+    alienLine: alienToday().then(({ says, wins, voice }) => ({ says: won ? says : wins, voice })),
   }).then(tally.run);
 }
