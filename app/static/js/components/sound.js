@@ -374,7 +374,7 @@ function play(draw, channel = "effects", { full = false } = {}) {
   draw(ctx, output, ctx.currentTime + 0.01);
 }
 
-function context() {
+export function context() {
   if (!audio) {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) return null;
