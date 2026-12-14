@@ -215,6 +215,9 @@ export function openWorkshop(host, first, { childId, name, backLabel, onClose })
 
   // Off it goes: the roof opens, "tres, dos, uno…", and the trip to the moon of its prize.
   async function launch() {
+    // A parent may have changed a day since the workshop opened: fly with the week as it is now.
+    week = await api("GET", `api/children/${childId}/week`).catch(() => week);
+    if (!rocketReady(week) || toLoad()) return greet();
     const { result } = week;
     api("POST", `api/children/${childId}/week/${result.end}/seen`).catch(() => {});
     say(t.week.launchSay(result.tier, name, result.full));

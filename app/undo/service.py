@@ -16,13 +16,13 @@ from app.children.repository import ChildrenRepository
 from app.clock import Clock, app_day
 from app.daily_prize.repository import PrizeSpinsRepository
 from app.day_off.repository import DayOffsRepository
+from app.day_plans.service import DayPlans
 from app.errors import NotFoundError
 from app.events.service import EventLog
 from app.missions.repository import MissionsRepository
 from app.stars.repository import StarsRepository
 from app.streaks.service import StreaksService
 from app.streaks.week import FULL
-from app.today.plan import missions_by_day
 from app.today.repository import DayRepository
 from app.today.service import DayService
 
@@ -40,9 +40,11 @@ class UndoService:
         offs: DayOffsRepository,
         clock: Clock,
         events: EventLog,
+        plans: DayPlans,
     ):
         self._children = children
         self._missions = missions
+        self._plans = plans
         self._days = days
         self._day = day
         self._stars = stars
@@ -115,5 +117,5 @@ class UndoService:
         """With rachas on, whether that day's full tank would no longer be full."""
         view = self._streaks.week(child_id)
         tank = view and next((t for t in view["week"].tanks if t.day == day), None)
-        had = missions_by_day(self._missions.list(), child_id, self._offs.by_day(child_id))(day)
+        had = self._plans.had(child_id, self._offs.by_day(child_id))(day)
         return bool(tank and tank.state == FULL and mission_id in had)

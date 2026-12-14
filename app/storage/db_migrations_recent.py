@@ -67,4 +67,15 @@ RECENT: list[str] = [
     # 23 · La salida de la carrera (carrera-salida.html, 01/12): a race launched by a parent waits
     # for its runners (JSON {"at": when, "again": started again}); who joined goes in kids.
     "ALTER TABLE routine_runs ADD COLUMN lobby TEXT",
+    # 24 · What each child had to do each day gone by (14/12): the mission ids with their names
+    # then (JSON {mission id: name}), so that changing the missions never rewrites the past.
+    """
+    CREATE TABLE day_plans (
+        child_id TEXT NOT NULL,
+        day TEXT NOT NULL,
+        missions TEXT NOT NULL,
+        at TEXT NOT NULL,
+        PRIMARY KEY (child_id, day)
+    )
+    """,
 ]

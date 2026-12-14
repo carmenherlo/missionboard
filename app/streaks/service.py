@@ -11,14 +11,14 @@ from types import SimpleNamespace
 from app.children.repository import Child, ChildrenRepository
 from app.clock import Clock, app_day
 from app.day_off.repository import WHOLE_DAY, DayOffsRepository
+from app.day_plans.service import DayPlans
 from app.errors import ConflictError, NotFoundError
 from app.events.service import EventLog
-from app.missions.repository import MissionsRepository
 from app.settings import SettingsRepository
 from app.streaks.count import streak
 from app.streaks.repository import StreaksRepository
 from app.streaks.week import FULL, WEEKDAYS, Week, build_week, next_start, shown_end, week_end
-from app.today.plan import missions_by_day, whole_days_off
+from app.today.plan import whole_days_off
 from app.today.repository import DayRepository
 
 MAX_WEEKS_BACK = 60  # how far back weeks are looked for to freeze (a tablet off for months)
@@ -28,7 +28,7 @@ class StreaksService:
     def __init__(
         self,
         children: ChildrenRepository,
-        missions: MissionsRepository,
+        plans: DayPlans,  # which missions they had each day (day_plans/)
         days: DayRepository,  # which missions each child completed, each day
         streaks: StreaksRepository,
         settings: SettingsRepository,
@@ -38,7 +38,7 @@ class StreaksService:
     ):
         self._offs = offs
         self._children = children
-        self._missions = missions
+        self._plans = plans
         self._days = days
         self._streaks = streaks
         self._settings = settings
@@ -52,7 +52,7 @@ class StreaksService:
         """Days in a row with all their missions done (count.py)."""
         day = day or self.today()
         offs = self._offs.by_day(child_id)
-        had, free = missions_by_day(self._missions.list(), child_id, offs), whole_days_off(offs)
+        had, free = self._plans.had(child_id, offs), whole_days_off(offs)
         # A day let off neither counts nor breaks it, as a day without missions.
         return streak(day, lambda d: set() if d.isoformat() in free else had(d), self._days.completions(child_id))
 
@@ -179,7 +179,7 @@ class StreaksService:
         today = app_day(self._clock.now())
         since = self._streaks.start(child_id, today)
         offs = self._offs.by_day(child_id)
-        had = missions_by_day(self._missions.list(), child_id, offs)
+        had = self._plans.had(child_id, offs)
         done, free = self._days.completions(child_id), whole_days_off(offs)
         rules = settings.streak_week
         return rules, today, lambda end: build_week(today, end, rules, had, done, free, since)

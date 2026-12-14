@@ -6,10 +6,12 @@ from pydantic import BaseModel
 from app.children.repository import ChildrenRepository
 from app.daily_prize.repository import PrizeSpinsRepository
 from app.day_off.repository import DayOffsRepository
+from app.day_plans.service import DayPlans
 from app.deps import (
     get_clock,
     get_config_store,
     get_day_offs_repository,
+    get_day_plans,
     get_day_repository,
     get_event_log,
     get_image_libraries,
@@ -47,6 +49,7 @@ def get_undo_service(
     offs: DayOffsRepository = Depends(get_day_offs_repository),
     clock=Depends(get_clock),
     events: EventLog = Depends(get_event_log),
+    plans: DayPlans = Depends(get_day_plans),
 ) -> UndoService:
     return UndoService(
         ChildrenRepository(store),
@@ -59,6 +62,7 @@ def get_undo_service(
         offs,
         clock,
         events,
+        plans,
     )
 
 

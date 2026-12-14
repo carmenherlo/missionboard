@@ -1,6 +1,6 @@
 """Which missions a child has on each day of the week: what the day, the streak and the
-week of fuel tanks all count from (today's configuration; missions changed later are
-not remembered)."""
+week of fuel tanks all count from, as the configuration is now. The days gone by, as they
+were then: day_plans/."""
 
 from collections.abc import Callable
 from datetime import date

@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -22,6 +23,8 @@ from app.day_marks import api as day_marks_api
 from app.day_marks.repository import DaySnapshotsRepository
 from app.day_off import api as day_off_api
 from app.day_off.repository import DayOffsRepository
+from app.day_plans.repository import DayPlansRepository
+from app.deps import day_plans
 from app.events import api as events_api
 from app.events.repository import EventsRepository
 from app.events.service import EventLog
@@ -160,6 +163,7 @@ def create_app(
     app.state.streaks_repository = StreaksRepository(data_dir)
     app.state.day_offs_repository = DayOffsRepository(data_dir)
     app.state.day_snapshots_repository = DaySnapshotsRepository(data_dir)
+    app.state.day_plans_repository = DayPlansRepository(data_dir)
     app.state.moments_repository = MomentsRepository(data_dir)
     app.state.runs_repository = RunsRepository(data_dir)
     app.state.races_repository = RacesRepository(data_dir)
@@ -170,6 +174,13 @@ def create_app(
     model = Path(os.environ.get("MISSIONBOARD_VOICE_MODEL", data_dir / "voices" / MODEL_NAME))
     app.state.voice = Voice(model, data_dir / "voice-cache")
     app.state.image_libraries = ImageLibraries(LIBRARIES if libraries is None else libraries)
+
+    @app.middleware("http")
+    async def pin_day_plans(request: Request, call_next):
+        """Before anything changes, the days gone by keep the missions they had (day_plans/)."""
+        if request.method not in ("GET", "HEAD") and request.url.path.startswith("/api/"):
+            await run_in_threadpool(day_plans(app.state, config_store).pin)
+        return await call_next(request)
 
     @app.exception_handler(errors.DomainError)
     def domain_error(request: Request, exc: errors.DomainError):

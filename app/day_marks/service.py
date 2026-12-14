@@ -14,13 +14,13 @@ from app.children.repository import ChildrenRepository
 from app.clock import Clock
 from app.day_marks.repository import DaySnapshotsRepository
 from app.day_off.repository import WHOLE_DAY, DayOffsRepository
+from app.day_plans.service import DayPlans
 from app.errors import ConflictError, InvalidError, NotFoundError
 from app.events.service import EventLog
 from app.missions.repository import MissionsRepository
 from app.settings import SettingsRepository
 from app.streaks.service import StreaksService
 from app.streaks.week import FREE, WEEKDAYS
-from app.today.plan import missions_by_day
 from app.today.repository import DayRepository
 from app.undo.service import UndoService
 
@@ -41,10 +41,12 @@ class DayMarksService:
         settings: SettingsRepository,
         clock: Clock,
         events: EventLog,
+        plans: DayPlans,
     ):
         self._undo = undo
         self._children = children
         self._missions = missions
+        self._plans = plans
         self._days = days
         self._offs = offs
         self._snapshots = snapshots
@@ -169,7 +171,7 @@ class DayMarksService:
 
     def _base(self, child_id: str):
         """had(day) without what is let off: every mission of theirs that day."""
-        return missions_by_day(self._missions.list(), child_id)
+        return self._plans.had(child_id)
 
     def _their_missions(self, child_id: str, day: date) -> list:
         had = self._base(child_id)(day)

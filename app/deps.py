@@ -7,13 +7,16 @@ these functions hand them to the routes, and tests can override them.
 from fastapi import Depends, Header, HTTPException, Request
 
 from app.avatars.repository import AvatarFiles
+from app.children.repository import ChildrenRepository
 from app.clock import Clock
 from app.daily_prize.repository import PrizeSpinsRepository
 from app.day_marks.repository import DaySnapshotsRepository
 from app.day_off.repository import DayOffsRepository
+from app.day_plans.service import DayPlans
 from app.events.repository import EventsRepository
 from app.events.service import EventLog
 from app.images.libraries import ImageLibraries
+from app.missions.repository import MissionsRepository
 from app.parents.repository import ParentsRepository
 from app.parents.service import ParentsService
 from app.routines.races_repository import RacesRepository
@@ -67,6 +70,15 @@ def get_day_offs_repository(request: Request) -> DayOffsRepository:
 def get_day_snapshots_repository(request: Request) -> DaySnapshotsRepository:
     """How the app had left a day before a parent changed it (day_marks/)."""
     return request.app.state.day_snapshots_repository
+
+
+def day_plans(state, store: ConfigStore) -> DayPlans:
+    """Which missions a child had each day (day_plans/): built from app.state."""
+    return DayPlans(state.day_plans_repository, MissionsRepository(store), ChildrenRepository(store), state.clock)
+
+
+def get_day_plans(request: Request) -> DayPlans:
+    return day_plans(request.app.state, request.app.state.config_store)
 
 
 def get_races_repository(request: Request) -> RacesRepository:

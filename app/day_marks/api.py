@@ -7,10 +7,12 @@ from app.children.repository import ChildrenRepository
 from app.day_marks.repository import DaySnapshotsRepository
 from app.day_marks.service import DayMarksService
 from app.day_off.repository import DayOffsRepository
+from app.day_plans.service import DayPlans
 from app.deps import (
     get_clock,
     get_config_store,
     get_day_offs_repository,
+    get_day_plans,
     get_day_repository,
     get_day_snapshots_repository,
     get_event_log,
@@ -45,6 +47,7 @@ def get_day_marks(
     streaks: StreaksService = Depends(get_streaks_service),
     clock=Depends(get_clock),
     events: EventLog = Depends(get_event_log),
+    plans: DayPlans = Depends(get_day_plans),
 ) -> DayMarksService:
     return DayMarksService(
         undo,
@@ -57,6 +60,7 @@ def get_day_marks(
         SettingsRepository(store),
         clock,
         events,
+        plans,
     )
 
 

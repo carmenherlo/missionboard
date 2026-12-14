@@ -12,10 +12,10 @@ from types import SimpleNamespace
 from app.children.repository import ChildrenRepository
 from app.clock import Clock, app_day
 from app.day_off.repository import WHOLE_DAY, DayOffsRepository
+from app.day_plans.service import DayPlans
 from app.errors import InvalidError, NotFoundError
 from app.events.service import EventLog
 from app.missions.repository import MissionsRepository
-from app.today.plan import missions_by_day
 
 
 class DayOffService:
@@ -26,9 +26,11 @@ class DayOffService:
         offs: DayOffsRepository,
         clock: Clock,
         events: EventLog,
+        plans: DayPlans,
     ):
         self._children = children
         self._missions = missions
+        self._plans = plans
         self._offs = offs
         self._clock = clock
         self._events = events
@@ -40,7 +42,7 @@ class DayOffService:
         """What the child has that day and what of it is off."""
         child = self._children.require(child_id)
         off = self._offs.on(child.id, day)
-        had = missions_by_day(self._missions.list(), child.id)(day)
+        had = self._plans.had(child.id)(day)
         return {
             "child": child,
             "day": day,
@@ -54,7 +56,7 @@ class DayOffService:
         child = self._children.require(child_id)
         if day < self.today():
             raise InvalidError("A day gone by is let off from the week (Padres · Niño)")
-        had = missions_by_day(self._missions.list(), child.id)(day)
+        had = self._plans.had(child.id)(day)
         if set(missions) - had:
             raise NotFoundError("That mission is not theirs that day")
         before = self._offs.on(child.id, day)

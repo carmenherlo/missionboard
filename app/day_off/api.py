@@ -6,10 +6,12 @@ from pydantic import BaseModel, Field
 from app.children.repository import ChildrenRepository
 from app.day_off.repository import DayOffsRepository
 from app.day_off.service import DayOffService
+from app.day_plans.service import DayPlans
 from app.deps import (
     get_clock,
     get_config_store,
     get_day_offs_repository,
+    get_day_plans,
     get_event_log,
     get_image_libraries,
     require_parent,
@@ -34,8 +36,9 @@ def get_day_off_service(
     offs: DayOffsRepository = Depends(get_day_offs_repository),
     clock=Depends(get_clock),
     events: EventLog = Depends(get_event_log),
+    plans: DayPlans = Depends(get_day_plans),
 ) -> DayOffService:
-    return DayOffService(ChildrenRepository(store), MissionsRepository(store), offs, clock, events)
+    return DayOffService(ChildrenRepository(store), MissionsRepository(store), offs, clock, events, plans)
 
 
 def _present(view: dict, libraries: ImageLibraries) -> dict:
